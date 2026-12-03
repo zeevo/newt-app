@@ -66,6 +66,73 @@ jobs:
       - name: Build
         run: pnpm build
 
+  scaffold-diff:
+    needs: changes
+    if: ${{ needs.changes.outputs.scaffolder == 'true' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      # The pull_request checkout is the test merge of the PR into main, so its
+      # first parent is the main it was merged with.
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: ${{ env.PNPM_VERSION }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - name: Render the PR's scaffolds
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build --filter=create-newt-app
+          scripts/render-scaffolds.sh packages/create-newt-app/dist/index.js "$RUNNER_TEMP/scaffolds/pr"
+
+      - name: Render main's scaffolds
+        run: |
+          git worktree add "$RUNNER_TEMP/main" HEAD^1
+          cd "$RUNNER_TEMP/main"
+          pnpm install --frozen-lockfile
+          pnpm build --filter=create-newt-app
+          "$GITHUB_WORKSPACE/scripts/render-scaffolds.sh" packages/create-newt-app/dist/index.js "$RUNNER_TEMP/scaffolds/main"
+
+      - name: Comment the diff
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        working-directory: ${{ runner.temp }}/scaffolds
+        run: |
+          git diff --no-index --no-color main pr > scaffold.diff || true
+          if [ ! -s scaffold.diff ]; then
+            body="No change to scaffolded output."
+          else
+            stat=$(git diff --no-index --no-color --stat=120 main pr || true)
+            diff=$(head -c 55000 scaffold.diff)
+            note=""
+            if [ "$(wc -c < scaffold.diff)" -gt 55000 ]; then
+              note="Truncated. The full diff is the \`scaffold-diff\` artifact of [this run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)."
+            fi
+            body=$(printf '### Scaffold output\n\n```\n%s\n```\n\n<details><summary>Diff</summary>\n\n```diff\n%s\n```\n\n</details>\n\n%s\n' "$stat" "$diff" "$note")
+          fi
+          gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --edit-last --create-if-none --body "$body"
+
+      - name: Upload the diff
+        uses: actions/upload-artifact@v7
+        with:
+          name: scaffold-diff
+          path: ${{ runner.temp }}/scaffolds/scaffold.diff
+          if-no-files-found: ignore
+
   scaffold:
     needs: changes
     if: ${{ needs.changes.outputs.scaffolder == 'true' }}
