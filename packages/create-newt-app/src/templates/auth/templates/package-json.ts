@@ -10,7 +10,6 @@ export default {
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "migrate": "dotenv -e ../../.env -v AUTH_CLI=1 -- auth migrate -y --config src/index.ts",
     "generate": "dotenv -e ../../.env -v AUTH_CLI=1 -- auth generate --config src/index.ts"
   },
   "dependencies": {
