@@ -20,11 +20,11 @@ describe("builder link", () => {
   });
 
   it("carries the config you picked", () => {
-    renderPanel({}, "?linter=eslint&testing=jest");
+    renderPanel({}, "?database=sqlite&testing=jest");
 
     const href = screen.getByRole("link", { name: "builder" }).getAttribute("href")!;
 
-    expect(href).toContain("linter=eslint");
+    expect(href).toContain("database=sqlite");
     expect(href).toContain("testing=jest");
     // defaults stay out, the same way the panel writes them
     expect(href).not.toContain("shadcn");

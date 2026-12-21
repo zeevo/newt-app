@@ -16,7 +16,7 @@ COMBOS=(
   "default|--yes"
   "full|--shadcn --testing vitest --database postgres --extras anti-slop --deployment standalone --include-example"
   "standalone-di|--nest di-only --deployment standalone --include-example"
-  "spa|--deployment spa --shadcn --include-example --linter eslint"
+  "spa|--deployment spa --shadcn --include-example"
   "di-shadcn-bare|--shadcn --nest di-only"
   "nest-off|--nest off"
   "nest-off-standalone|--nest off --deployment standalone"
