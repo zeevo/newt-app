@@ -1,7 +1,7 @@
 import ejs from "ejs";
 import { describe, expect, it } from "vitest";
 import { selectModules } from "./index";
-import type { Extra, ModuleSelection, Nest, TemplateData } from "./types";
+import type { AuthPlugin, Extra, ModuleSelection, Nest, TemplateData } from "./types";
 import { versions } from "./versions";
 import {
   validateDeploymentCombo,
@@ -45,6 +45,7 @@ const combos: ModuleSelection[] = DEPLOYMENTS.flatMap((deployment) =>
                 linter,
                 todoExample,
                 extras,
+                authPlugins: [],
               })),
             ),
           ),
@@ -74,6 +75,7 @@ function renderCombo(selection: ModuleSelection) {
     deployment: selection.deployment,
     linter: selection.linter,
     antiSlop: selection.extras.includes("anti-slop"),
+    authPlugins: selection.authPlugins,
     shadcn: selection.shadcn,
     todoExample: selection.todoExample,
     authSecret: "test-secret",
@@ -447,4 +449,34 @@ describe("the auth tables come from the first checked-in migration", () => {
       expect(authMigrate).toEqual([]);
     },
   );
+});
+
+// better-auth checks the live schema against its config on every request, so a
+// plugin registered without its tables turns every auth route into a 500.
+describe("each auth plugin brings its server, client and schema together", () => {
+  const SCHEMA = {
+    organization: ['createTable("organization")', 'createTable("member")', "activeOrganizationId"],
+    admin: ['"banned"', '"banExpires"', "impersonatedBy"],
+  } satisfies Record<AuthPlugin, string[]>;
+  const SETS: AuthPlugin[][] = [[], ["organization"], ["admin"], ["organization", "admin"]];
+
+  it.each(
+    SETS.flatMap((authPlugins) =>
+      DATABASES.map(
+        (database) => [authPlugins.join(",") || "none", database, authPlugins] as const,
+      ),
+    ),
+  )("%s on %s", (_name, database, authPlugins) => {
+    const { files } = renderCombo({ ...combos[0]!, database, authPlugins });
+    const server = files.get("packages/auth/src/index.ts")!;
+    const client = files.get("apps/web/lib/auth-client.ts")!;
+    const migration = files.get("packages/db/src/migrations/0000_better_auth.ts")!;
+
+    (["organization", "admin"] as const).forEach((plugin) => {
+      const on = authPlugins.includes(plugin);
+      expect(server.includes(`${plugin}()`)).toBe(on);
+      expect(client.includes(`${plugin}Client()`)).toBe(on);
+      SCHEMA[plugin].forEach((column) => expect(migration.includes(column), column).toBe(on));
+    });
+  });
 });

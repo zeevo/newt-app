@@ -37,6 +37,8 @@ describe("config params", () => {
       nest: "di-only",
       todoExample: true,
       antiSlop: true,
+      organization: false,
+      admin: false,
     };
     expect(sanitizeConfig(base).deployment).toBe("none");
     expect(sanitizeConfig({ ...base, nest: "off" }).deployment).toBe("none");
@@ -56,6 +58,8 @@ describe("config params", () => {
       nest: "off",
       todoExample: true,
       antiSlop: false,
+      organization: false,
+      admin: false,
     };
     expect(sanitizeConfig(base).todoExample).toBe(false);
     expect(sanitizeConfig({ ...base, nest: "di-only" }).todoExample).toBe(true);
@@ -72,6 +76,8 @@ describe("config params", () => {
       nest: "on",
       todoExample: true,
       antiSlop: true,
+      organization: false,
+      admin: false,
     };
     expect(sanitizeConfig(base).antiSlop).toBe(true);
     expect(sanitizeConfig({ ...base, linter: "eslint" }).antiSlop).toBe(false);

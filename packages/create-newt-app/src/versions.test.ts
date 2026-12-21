@@ -12,6 +12,7 @@ const templateData: TemplateData = {
   deployment: "none",
   linter: "eslint",
   antiSlop: false,
+  authPlugins: [],
   shadcn: false,
   todoExample: false,
   authSecret: "secret",

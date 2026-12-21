@@ -31,6 +31,13 @@ describe("extras menu", () => {
     expect(command()).toContain("--extras anti-slop");
   });
 
+  it("lists the ticked auth plugins in one --auth-plugins flag", () => {
+    renderPanel("?admin=true");
+    fireEvent.click(within(openExtras()).getByRole("menuitemcheckbox", { name: "organization" }));
+
+    expect(command()).toContain("--auth-plugins organization,admin");
+  });
+
   it("does not offer anti-slop under eslint", () => {
     renderPanel("?linter=eslint");
     const menu = openExtras();

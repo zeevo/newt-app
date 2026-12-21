@@ -12,6 +12,7 @@ const selection: ModuleSelection = {
   linter: "oxc",
   testing: "vitest",
   extras: ["anti-slop"],
+  authPlugins: ["organization"],
 };
 
 const OPT_OUT_CASES: [NodeJS.ProcessEnv, boolean][] = [
@@ -89,6 +90,8 @@ describe("payload", () => {
       nest: "on",
       todoExample: true,
       antiSlop: true,
+      authOrganization: true,
+      authAdmin: false,
     });
   });
 
@@ -115,6 +118,8 @@ describe("payload", () => {
       Object.keys(buildPayload({ mode: "interactive", explicitFlags: [], selection })).sort(),
     ).toEqual([
       "antiSlop",
+      "authAdmin",
+      "authOrganization",
       "ci",
       "cliVersion",
       "database",

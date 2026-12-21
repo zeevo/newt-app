@@ -4,7 +4,13 @@ import chalk from "chalk";
 import pkg from "../package.json" with { type: "json" };
 import { Command } from "commander";
 import * as p from "@clack/prompts";
-import { selectModules, type Extra, type ModuleSelection, type Nest } from "./templates";
+import {
+  selectModules,
+  type AuthPlugin,
+  type Extra,
+  type ModuleSelection,
+  type Nest,
+} from "./templates";
 import { hasCommand, initGit, pnpmFormat, pnpmInstall, scaffold } from "./tasks.js";
 import { reportRun } from "./telemetry.js";
 import {
@@ -26,6 +32,7 @@ const LINTER_CHOICES = ["eslint", "oxc"] as const;
 const DEPLOYMENT_CHOICES = ["none", "standalone", "spa"] as const;
 const NEST_CHOICES = ["on", "off", "di-only"] as const satisfies readonly Nest[];
 const EXTRAS_CHOICES = ["anti-slop"] as const satisfies readonly Extra[];
+const AUTH_PLUGIN_CHOICES = ["organization", "admin"] as const satisfies readonly AuthPlugin[];
 
 type Testing = (typeof TESTING_CHOICES)[number];
 type Database = (typeof DATABASE_CHOICES)[number];
@@ -43,6 +50,7 @@ type Answers = {
   nest?: Nest;
   todoExample?: boolean;
   extras?: Extra[];
+  authPlugins?: AuthPlugin[];
 };
 
 type Options = {
@@ -59,6 +67,7 @@ type Options = {
   nest: Nest;
   includeExample: boolean;
   extras: readonly Extra[];
+  authPlugins: readonly AuthPlugin[];
   explicitFlags: readonly string[];
 };
 
@@ -128,6 +137,19 @@ export async function doInit(options: Options) {
             { value: "postgres", label: "Postgres" },
           ],
           initialValue: "sqlite",
+        }),
+      authPlugins: () =>
+        p.multiselect<AuthPlugin>({
+          message: "Better Auth plugins?",
+          options: [
+            {
+              value: "organization",
+              label: "Organization",
+              hint: "organizations, members and invitations",
+            },
+            { value: "admin", label: "Admin", hint: "user roles, bans and impersonation" },
+          ],
+          required: false,
         }),
       linter: () =>
         p.select<Linter>({
@@ -237,6 +259,9 @@ export async function doInit(options: Options) {
     const extras: readonly Extra[] = options.nonInteractive
       ? options.extras
       : (answers.extras ?? []);
+    const authPlugins: readonly AuthPlugin[] = options.nonInteractive
+      ? options.authPlugins
+      : (answers.authPlugins ?? []);
 
     const stylingCombo = validateStylingCombo(useShadcn, useStylex);
     if (!stylingCombo.valid) {
@@ -273,6 +298,7 @@ export async function doInit(options: Options) {
       linter,
       testing,
       extras,
+      authPlugins,
     };
 
     const allModules = selectModules(selection);
@@ -301,6 +327,7 @@ export async function doInit(options: Options) {
           deployment,
           linter,
           antiSlop: extras.includes("anti-slop"),
+          authPlugins,
           selection,
         });
         return "Scaffolded.";
@@ -396,6 +423,7 @@ program
   .option("--nest <mode>", "NestJS: on, off, or di-only", "on")
   .option("--include-example", "Include the todo example", false)
   .option("--extras <list>", "Extras, comma-separated: anti-slop", "")
+  .option("--auth-plugins <list>", "Better Auth plugins, comma-separated: organization, admin", "")
   .action(
     async (
       name: string,
@@ -412,6 +440,7 @@ program
         nest: string;
         includeExample: boolean;
         extras: string;
+        authPlugins: string;
       },
       command: Command,
     ) => {
@@ -428,6 +457,7 @@ program
         nest: "--nest",
         includeExample: "--include-example",
         extras: "--extras",
+        authPlugins: "--auth-plugins",
       } as const;
 
       const explicitFlags = Object.entries(CONFIG_FLAGS)
@@ -439,6 +469,11 @@ program
       const extras = options.extras
         .split(",")
         .map((extra) => extra.trim())
+        .filter(Boolean);
+
+      const authPlugins = options.authPlugins
+        .split(",")
+        .map((plugin) => plugin.trim())
         .filter(Boolean);
 
       // Reject typos instead of silently falling back to a default.
@@ -460,6 +495,11 @@ program
           flag: "--extras",
           value: extra,
           allowed: EXTRAS_CHOICES,
+        })),
+        ...authPlugins.map((plugin) => ({
+          flag: "--auth-plugins",
+          value: plugin,
+          allowed: AUTH_PLUGIN_CHOICES,
         })),
       ];
 
@@ -488,6 +528,8 @@ program
         nest: options.nest as Nest,
         includeExample: options.includeExample,
         extras: extras as Extra[],
+        // Filtering the choices drops repeats, which would emit a duplicate import.
+        authPlugins: AUTH_PLUGIN_CHOICES.filter((plugin) => authPlugins.includes(plugin)),
         explicitFlags,
       });
     },

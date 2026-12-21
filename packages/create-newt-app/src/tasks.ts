@@ -20,6 +20,7 @@ export async function scaffold(
     deployment: TemplateData["deployment"];
     linter: TemplateData["linter"];
     antiSlop: boolean;
+    authPlugins: TemplateData["authPlugins"];
     selection: Selection;
   },
 ) {
@@ -37,6 +38,7 @@ export async function scaffold(
     deployment: options.deployment,
     linter: options.linter,
     antiSlop: options.antiSlop,
+    authPlugins: options.authPlugins,
     shadcn: options.selection.shadcn,
     todoExample: options.selection.todoExample,
     authSecret: randomBytes(32).toString("base64url"),
