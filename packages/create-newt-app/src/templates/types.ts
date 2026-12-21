@@ -10,7 +10,6 @@ export type TemplateData = {
   testing: "jest" | "vitest";
   database: "sqlite" | "postgres";
   deployment: "none" | "standalone" | "spa";
-  linter: "eslint" | "oxc";
   antiSlop: boolean;
   shadcn: boolean;
   todoExample: boolean;
@@ -32,7 +31,6 @@ export type Selection = {
 // swap one whole module for another and never reach a `when` predicate.
 export type ModuleSelection = Selection & {
   testing: TemplateData["testing"];
-  linter: "eslint" | "oxc";
   extras: readonly Extra[];
 };
 

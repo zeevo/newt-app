@@ -12,7 +12,6 @@ import {
   projectTarget,
   validateDeploymentCombo,
   validateExampleCombo,
-  validateExtrasCombo,
   validateStylingCombo,
   validateTestingCombo,
   validateFlagValue,
@@ -22,14 +21,12 @@ import {
 
 const TESTING_CHOICES = ["jest", "vitest"] as const;
 const DATABASE_CHOICES = ["sqlite", "postgres"] as const;
-const LINTER_CHOICES = ["eslint", "oxc"] as const;
 const DEPLOYMENT_CHOICES = ["none", "standalone", "spa"] as const;
 const NEST_CHOICES = ["on", "off", "di-only"] as const satisfies readonly Nest[];
 const EXTRAS_CHOICES = ["anti-slop"] as const satisfies readonly Extra[];
 
 type Testing = (typeof TESTING_CHOICES)[number];
 type Database = (typeof DATABASE_CHOICES)[number];
-type Linter = (typeof LINTER_CHOICES)[number];
 type Deployment = (typeof DEPLOYMENT_CHOICES)[number];
 
 type Answers = {
@@ -38,7 +35,6 @@ type Answers = {
   stylex?: boolean;
   testing?: Testing;
   database?: Database;
-  linter?: Linter;
   deployment?: Deployment;
   nest?: Nest;
   todoExample?: boolean;
@@ -54,7 +50,6 @@ type Options = {
   stylex: boolean;
   testing: Testing;
   database: Database;
-  linter: Linter;
   deployment: Deployment;
   nest: Nest;
   includeExample: boolean;
@@ -129,29 +124,18 @@ export async function doInit(options: Options) {
           ],
           initialValue: "sqlite",
         }),
-      linter: () =>
-        p.select<Linter>({
-          message: "Linter and formatter?",
+      extras: () =>
+        p.multiselect<Extra>({
+          message: "Extras?",
           options: [
-            { value: "oxc", label: "oxlint + oxfmt" },
-            { value: "eslint", label: "ESLint + Prettier" },
+            {
+              value: "anti-slop",
+              label: "anti-slop",
+              hint: "oxlint rules that reject low-evidence TypeScript",
+            },
           ],
-          initialValue: "oxc",
+          required: false,
         }),
-      extras: ({ results }) =>
-        results.linter === "oxc"
-          ? p.multiselect<Extra>({
-              message: "Extras?",
-              options: [
-                {
-                  value: "anti-slop",
-                  label: "anti-slop",
-                  hint: "oxlint rules that reject low-evidence TypeScript",
-                },
-              ],
-              required: false,
-            })
-          : undefined,
       // The example is a Nest module either way: a service behind a controller,
       // or behind a route handler that injects it.
       todoExample: ({ results }) =>
@@ -209,7 +193,7 @@ export async function doInit(options: Options) {
       throw new Error(
         "stdin is not a TTY, so the prompts cannot be answered.\n" +
           "Pass --yes to accept the defaults, or any config flag\n" +
-          "(--testing, --database, --linter, --deployment, --nest, ...) to skip them.",
+          "(--testing, --database, --deployment, --nest, ...) to skip them.",
       );
     }
 
@@ -226,7 +210,6 @@ export async function doInit(options: Options) {
     const database: Database = options.nonInteractive
       ? options.database
       : (answers.database ?? "sqlite");
-    const linter: Linter = options.nonInteractive ? options.linter : (answers.linter ?? "oxc");
     const deployment: Deployment = options.nonInteractive
       ? options.deployment
       : (answers.deployment ?? "none");
@@ -258,11 +241,6 @@ export async function doInit(options: Options) {
       throw new Error(testingCombo.error);
     }
 
-    const extrasCombo = validateExtrasCombo(extras, linter);
-    if (!extrasCombo.valid) {
-      throw new Error(extrasCombo.error);
-    }
-
     const selection: ModuleSelection = {
       deployment,
       nest,
@@ -270,7 +248,6 @@ export async function doInit(options: Options) {
       shadcn: useShadcn,
       stylex: useStylex,
       database,
-      linter,
       testing,
       extras,
     };
@@ -299,7 +276,6 @@ export async function doInit(options: Options) {
           testing,
           database,
           deployment,
-          linter,
           antiSlop: extras.includes("anti-slop"),
           selection,
         });
@@ -391,7 +367,6 @@ program
   .option("--stylex", "Use StyleX instead of Tailwind", false)
   .option("--testing <framework>", "Testing framework: vitest or jest", "jest")
   .option("--database <database>", "Database: sqlite or postgres", "sqlite")
-  .option("--linter <linter>", "Linter: oxc or eslint", "oxc")
   .option("--deployment <strategy>", "Deployment: none, standalone, or spa", "none")
   .option("--nest <mode>", "NestJS: on, off, or di-only", "on")
   .option("--include-example", "Include the todo example", false)
@@ -407,7 +382,6 @@ program
         stylex: boolean;
         testing: string;
         database: string;
-        linter: string;
         deployment: string;
         nest: string;
         includeExample: boolean;
@@ -423,7 +397,6 @@ program
         stylex: "--stylex",
         testing: "--testing",
         database: "--database",
-        linter: "--linter",
         deployment: "--deployment",
         nest: "--nest",
         includeExample: "--include-example",
@@ -449,7 +422,6 @@ program
           value: options.database,
           allowed: DATABASE_CHOICES,
         },
-        { flag: "--linter", value: options.linter, allowed: LINTER_CHOICES },
         {
           flag: "--deployment",
           value: options.deployment,
@@ -483,7 +455,6 @@ program
         stylex: options.stylex,
         testing: options.testing as Testing,
         database: options.database as Database,
-        linter: options.linter as Linter,
         deployment: options.deployment as Deployment,
         nest: options.nest as Nest,
         includeExample: options.includeExample,

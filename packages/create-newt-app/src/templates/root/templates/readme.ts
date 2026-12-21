@@ -77,6 +77,6 @@ Set in \`.env\` (a committed \`.env.example\` documents each one):
 <% } else if (nest === 'di-only') { -%>
 - **\`apps/api\`**: NestJS providers, resolved in-process by the web app
 <% } -%>
-- **\`packages/\`**: \`auth\`, \`db\`, \`ui\`<% if (linter === 'eslint') { %>, \`eslint-config\`<% } %>, and shared \`typescript-config\`
+- **\`packages/\`**: \`auth\`, \`db\`, \`ui\`, and shared \`typescript-config\`
 `,
 };

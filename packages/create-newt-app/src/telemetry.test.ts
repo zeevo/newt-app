@@ -9,7 +9,6 @@ const selection: ModuleSelection = {
   shadcn: true,
   stylex: false,
   database: "postgres",
-  linter: "oxc",
   testing: "vitest",
   extras: ["anti-slop"],
 };
@@ -77,7 +76,7 @@ describe("node major", () => {
 
 describe("payload", () => {
   it("carries every selection the CLI resolved", () => {
-    const payload = buildPayload({ mode: "flags", explicitFlags: ["--linter"], selection });
+    const payload = buildPayload({ mode: "flags", explicitFlags: ["--database"], selection });
 
     expect(payload).toMatchObject({
       mode: "flags",
@@ -93,10 +92,10 @@ describe("payload", () => {
   });
 
   it("sorts explicit flags so one set is one value", () => {
-    const a = buildPayload({ mode: "flags", explicitFlags: ["--shadcn", "--linter"], selection });
-    const b = buildPayload({ mode: "flags", explicitFlags: ["--linter", "--shadcn"], selection });
+    const a = buildPayload({ mode: "flags", explicitFlags: ["--shadcn", "--database"], selection });
+    const b = buildPayload({ mode: "flags", explicitFlags: ["--database", "--shadcn"], selection });
 
-    expect(a.explicitFlags).toBe("--linter,--shadcn");
+    expect(a.explicitFlags).toBe("--database,--shadcn");
     expect(a.explicitFlags).toBe(b.explicitFlags);
   });
 

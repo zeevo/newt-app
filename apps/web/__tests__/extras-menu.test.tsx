@@ -3,8 +3,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { withNuqsTestingAdapter } from "nuqs/adapters/testing";
 import { InteractiveFileTree } from "@/components/interactive-file-tree";
 
-const renderPanel = (searchParams = "") =>
-  render(<InteractiveFileTree />, { wrapper: withNuqsTestingAdapter({ searchParams }) });
+const renderPanel = () => render(<InteractiveFileTree />, { wrapper: withNuqsTestingAdapter() });
 
 const openExtras = () => {
   fireEvent.click(screen.getByRole("button", { name: /example app|none|anti-slop/ }));
@@ -29,13 +28,5 @@ describe("extras menu", () => {
     fireEvent.click(within(openExtras()).getByRole("menuitemcheckbox", { name: "anti-slop" }));
 
     expect(command()).toContain("--extras anti-slop");
-  });
-
-  it("does not offer anti-slop under eslint", () => {
-    renderPanel("?linter=eslint");
-    const menu = openExtras();
-
-    expect(within(menu).getByRole("menuitemcheckbox", { name: "example app" })).toBeInTheDocument();
-    expect(within(menu).queryByRole("menuitemcheckbox", { name: "anti-slop" })).toBeNull();
   });
 });

@@ -7,7 +7,6 @@ describe("config params", () => {
     const accepted = [
       ["testing", ["jest", "vitest"]],
       ["database", ["sqlite", "postgres"]],
-      ["linter", ["eslint", "oxc"]],
       ["deployment", deploymentOptions("on")],
       ["nest", NEST_MODES],
     ] as const;
@@ -32,7 +31,6 @@ describe("config params", () => {
       stylex: false,
       testing: "vitest",
       database: "postgres",
-      linter: "oxc",
       deployment: "spa",
       nest: "di-only",
       todoExample: true,
@@ -51,7 +49,6 @@ describe("config params", () => {
       stylex: false,
       testing: "vitest",
       database: "postgres",
-      linter: "oxc",
       deployment: "none",
       nest: "off",
       todoExample: true,
@@ -59,21 +56,5 @@ describe("config params", () => {
     };
     expect(sanitizeConfig(base).todoExample).toBe(false);
     expect(sanitizeConfig({ ...base, nest: "di-only" }).todoExample).toBe(true);
-  });
-  it("drops anti-slop when the linter cannot run it", () => {
-    const base: Config = {
-      name: "my-app",
-      shadcn: true,
-      stylex: false,
-      testing: "vitest",
-      database: "postgres",
-      linter: "oxc",
-      deployment: "none",
-      nest: "on",
-      todoExample: true,
-      antiSlop: true,
-    };
-    expect(sanitizeConfig(base).antiSlop).toBe(true);
-    expect(sanitizeConfig({ ...base, linter: "eslint" }).antiSlop).toBe(false);
   });
 });

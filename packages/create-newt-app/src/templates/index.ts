@@ -7,7 +7,6 @@ import { dbSqlite, dbPostgres } from "./db/index";
 import ui from "./ui/index";
 import shadcnUi from "./shadcn-ui/index";
 import stylexUi from "./stylex-ui/index";
-import eslintConfig from "./eslint-config/index";
 import oxc from "./oxc/index";
 import antiSlop from "./anti-slop/index";
 import typescriptConfig from "./typescript-config/index";
@@ -49,7 +48,6 @@ export const templates = {
   ui,
   shadcnUi,
   stylexUi,
-  eslintConfig,
   oxc,
   antiSlop,
   typescriptConfig,
@@ -79,8 +77,7 @@ const E2E_FILES = [
 // The single source of truth for which modules a selection scaffolds. Kept here
 // rather than in the CLI so the render tests exercise the real selection.
 export function selectModules(selection: ModuleSelection): Module[] {
-  const { deployment, nest, todoExample, shadcn, stylex, database, linter, testing, extras } =
-    selection;
+  const { deployment, nest, todoExample, shadcn, stylex, database, testing, extras } = selection;
 
   const deploymentModule =
     deployment === "standalone"
@@ -129,7 +126,7 @@ export function selectModules(selection: ModuleSelection): Module[] {
     database === "postgres" ? dbPostgres : dbSqlite,
     auth,
     shadcn ? shadcnUi : stylex ? stylexUi : ui,
-    linter === "oxc" ? oxc : eslintConfig,
+    oxc,
     ...(extras.includes("anti-slop") ? [antiSlop] : []),
     typescriptConfig,
     ...(testingModule ? [testingModule] : []),
