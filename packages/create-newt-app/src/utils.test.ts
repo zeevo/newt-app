@@ -11,6 +11,7 @@ import {
   updateScripts,
   validateDeploymentCombo,
   validateExampleCombo,
+  validateExtrasCombo,
   validateFlagValue,
   validateNodeVersion,
   validateProjectName,
@@ -25,6 +26,7 @@ const templateData: TemplateData = {
   testing: "jest",
   database: "sqlite",
   deployment: "none",
+  linter: "eslint",
   antiSlop: false,
   shadcn: false,
   todoExample: false,
@@ -283,7 +285,7 @@ describe("validateFlagValue", () => {
   });
 
   it("rejects a value that only differs by case", () => {
-    expect(validateFlagValue("--testing", "Jest", ["jest", "vitest"]).valid).toBe(false);
+    expect(validateFlagValue("--linter", "ESLint", ["eslint", "oxc"]).valid).toBe(false);
   });
 
   it("rejects an empty value", () => {
@@ -381,5 +383,22 @@ describe("sortPackageJsons", () => {
 
     const web = await readPkg("apps/web");
     expect(Object.keys(web.devDependencies)).toEqual(["eslint", "vitest"]);
+  });
+});
+
+describe("validateExtrasCombo", () => {
+  it("rejects anti-slop under eslint", () => {
+    const result = validateExtrasCombo(["anti-slop"], "eslint");
+    expect(result.valid).toBe(false);
+    expect(result.error).toContain("--extras anti-slop needs --linter oxc.");
+  });
+
+  it("accepts anti-slop under oxc", () => {
+    expect(validateExtrasCombo(["anti-slop"], "oxc").valid).toBe(true);
+  });
+
+  it("accepts no extras under either linter", () => {
+    expect(validateExtrasCombo([], "eslint").valid).toBe(true);
+    expect(validateExtrasCombo([], "oxc").valid).toBe(true);
   });
 });

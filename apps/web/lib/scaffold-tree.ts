@@ -204,6 +204,17 @@ export function scaffoldTree(c: Config): TreeNode[] {
           path: "packages/db",
           annotation: c.database === "postgres" ? "Kysely + Postgres" : "Kysely + SQLite",
         },
+        ...(c.linter === "eslint"
+          ? [
+              {
+                name: "eslint-config",
+                kind: "dir" as const,
+                path: "packages/eslint-config",
+                annotation: "ESLint + Prettier",
+                conditional: true,
+              },
+            ]
+          : []),
         {
           name: "typescript-config",
           kind: "dir",
@@ -237,17 +248,35 @@ export function scaffoldTree(c: Config): TreeNode[] {
           },
         ]
       : []),
-    {
-      name: ".oxlintrc.json",
-      kind: "file",
-      path: ".oxlintrc.json",
-      annotation: "oxlint",
-    },
-    {
-      name: ".oxfmtrc.json",
-      kind: "file",
-      path: ".oxfmtrc.json",
-      annotation: "oxfmt",
-    },
+    // oxc has no config package at all: it configures oxlint and oxfmt from the
+    // repo root and packages/eslint-config is simply not scaffolded. eslint puts
+    // its rules in that package but still writes .prettierrc at the root, so the
+    // two branches are mutually exclusive.
+    ...(c.linter === "oxc"
+      ? [
+          {
+            name: ".oxlintrc.json",
+            kind: "file" as const,
+            path: ".oxlintrc.json",
+            annotation: "oxlint",
+            conditional: true,
+          },
+          {
+            name: ".oxfmtrc.json",
+            kind: "file" as const,
+            path: ".oxfmtrc.json",
+            annotation: "oxfmt",
+            conditional: true,
+          },
+        ]
+      : [
+          {
+            name: ".prettierrc",
+            kind: "file" as const,
+            path: ".prettierrc",
+            annotation: "prettier",
+            conditional: true,
+          },
+        ]),
   ];
 }

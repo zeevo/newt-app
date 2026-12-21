@@ -40,17 +40,20 @@ const configs: Config[] = NEST_MODES.flatMap((nest) =>
   deploymentOptions(nest).flatMap((deployment) =>
     STYLING.flatMap(({ shadcn, stylex }) =>
       (todoExampleAvailable(nest) ? [true, false] : [false]).flatMap((todoExample) =>
-        [true, false].map((antiSlop) => ({
-          name: "my-app",
-          shadcn,
-          stylex,
-          testing: "jest" as const,
-          database: "sqlite" as const,
-          deployment,
-          nest,
-          todoExample,
-          antiSlop,
-        })),
+        (["eslint", "oxc"] as const).flatMap((linter) =>
+          (linter === "oxc" ? [true, false] : [false]).map((antiSlop) => ({
+            name: "my-app",
+            shadcn,
+            stylex,
+            testing: "jest" as const,
+            database: "sqlite" as const,
+            linter,
+            deployment,
+            nest,
+            todoExample,
+            antiSlop,
+          })),
+        ),
       ),
     ),
   ),
@@ -61,6 +64,7 @@ const key = (c: Config) =>
     `nest-${c.nest}`,
     c.deployment,
     c.shadcn ? "shadcn" : c.stylex ? "stylex" : "plain",
+    c.linter,
     c.todoExample ? "todo" : "bare",
     c.antiSlop ? "anti-slop" : "no-anti-slop",
   ].join(" ");

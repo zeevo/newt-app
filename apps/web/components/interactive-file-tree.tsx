@@ -29,6 +29,7 @@ import {
 import { ChevronDown, Info } from "lucide-react";
 import { cn } from "@newt-app/ui/lib/utils";
 import {
+  antiSlopAvailable,
   buildCommand,
   DEFAULT_NAME,
   deploymentOptions,
@@ -316,6 +317,19 @@ export function InteractiveFileTree({
                     : "The test setup lives in apps/api, which nest off never scaffolds."
                 }
               />
+              <Segmented
+                label="linter"
+                value={c.linter}
+                options={["eslint", "oxc"] as const}
+                onChange={(v) =>
+                  setC((prev) => ({
+                    ...prev,
+                    linter: v,
+                    antiSlop: v === "oxc" && prev.antiSlop,
+                  }))
+                }
+                logos={{ eslint: "/logos/eslint.svg", oxc: "/logos/oxc.svg" }}
+              />
               <BoolToggle
                 label="shadcn/ui"
                 logo="/logos/shadcn.svg"
@@ -378,13 +392,15 @@ export function InteractiveFileTree({
                       >
                         example app
                       </DropdownMenuCheckboxItem>
-                      <DropdownMenuCheckboxItem
-                        checked={c.antiSlop}
-                        onCheckedChange={(v) => set("antiSlop", v)}
-                        className="rounded-none font-mono text-xs"
-                      >
-                        anti-slop
-                      </DropdownMenuCheckboxItem>
+                      {antiSlopAvailable(c.linter) && (
+                        <DropdownMenuCheckboxItem
+                          checked={c.antiSlop}
+                          onCheckedChange={(v) => set("antiSlop", v)}
+                          className="rounded-none font-mono text-xs"
+                        >
+                          anti-slop
+                        </DropdownMenuCheckboxItem>
+                      )}
                     </DropdownMenuGroup>
                   </DropdownMenuContent>
                 </DropdownMenu>
