@@ -69,6 +69,17 @@ Set in \`.env\` (a committed \`.env.example\` documents each one):
 - **DATABASE_URL**: unset by default, so the app uses \`dev.db\` at the repo root; set it to an absolute file path to use a different SQLite file
 <% } -%>
 
+<% if (authPlugins.length) { -%>
+## Auth plugins
+
+<% if (authPlugins.includes('organization')) { -%>
+- **organization**: invitations are stored but not emailed until you pass \`sendInvitationEmail\` to \`organization()\` in \`packages/auth/src/index.ts\`
+<% } -%>
+<% if (authPlugins.includes('admin')) { -%>
+- **admin**: everyone signs up with the \`user\` role. After \`pnpm db:migrate\`, create the first admin with \`pnpm --filter @<%= projectName %>/auth create-admin --email admin@example.com --name Admin\` (add \`--force\` if anyone has already signed up)
+<% } -%>
+
+<% } -%>
 ## Layout
 
 - **\`apps/web\`**: Next.js frontend (port 3000)

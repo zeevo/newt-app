@@ -34,8 +34,9 @@ const STYLING = [
   { shadcn: false, stylex: true },
 ] as const;
 
-// Only these options change which files exist. `testing` changes none of
-// them, and `database` only swaps an annotation, so both stay pinned.
+// Only these options change which files exist. `testing` and the auth plugins
+// change none of them, and `database` only swaps an annotation, so all stay
+// pinned.
 const configs: Config[] = NEST_MODES.flatMap((nest) =>
   deploymentOptions(nest).flatMap((deployment) =>
     STYLING.flatMap(({ shadcn, stylex }) =>
@@ -52,6 +53,8 @@ const configs: Config[] = NEST_MODES.flatMap((nest) =>
             nest,
             todoExample,
             antiSlop,
+            organization: false,
+            admin: false,
           })),
         ),
       ),

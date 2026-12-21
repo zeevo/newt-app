@@ -21,6 +21,8 @@ export const configParsers = {
   nest: parseAsStringLiteral(NEST_MODES).withDefault("on"),
   todoExample: parseAsBoolean.withDefault(true),
   antiSlop: parseAsBoolean.withDefault(false),
+  organization: parseAsBoolean.withDefault(false),
+  admin: parseAsBoolean.withDefault(false),
 };
 
 export const configUrlKeys = {

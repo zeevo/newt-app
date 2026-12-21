@@ -37,6 +37,8 @@ const reachable: Config[] = NEST_MODES.flatMap((nest) =>
                 nest,
                 todoExample,
                 antiSlop,
+                organization: false,
+                admin: false,
               })),
             ),
           ),
@@ -118,6 +120,8 @@ describe("buildCommand", () => {
         nest: "on",
         todoExample: true,
         antiSlop: false,
+        organization: false,
+        admin: false,
       }),
     ).toBe("npm create newt-app@latest my-app -- --shadcn --include-example");
   });

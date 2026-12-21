@@ -11,7 +11,11 @@ export type Config = {
   nest: Nest;
   todoExample: boolean;
   antiSlop: boolean;
+  organization: boolean;
+  admin: boolean;
 };
+
+export const AUTH_PLUGINS = ["organization", "admin"] as const;
 
 export const NEST_MODES = ["on", "off", "di-only"] as const satisfies readonly Nest[];
 
@@ -81,6 +85,8 @@ export function buildCommand(c: Config): string {
   if (c.nest !== "on") flags.push(`--nest ${c.nest}`);
   if (c.todoExample) flags.push("--include-example");
   if (c.antiSlop) flags.push("--extras anti-slop");
+  const authPlugins = AUTH_PLUGINS.filter((plugin) => c[plugin]);
+  if (authPlugins.length) flags.push(`--auth-plugins ${authPlugins.join(",")}`);
   // Passing a config flag is what puts the CLI in non-interactive mode. Every
   // other option here matches its default, so without this the CLI would prompt
   // and shadcn would come back on — the opposite of what the panel shows.

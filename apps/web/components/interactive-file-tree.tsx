@@ -30,6 +30,7 @@ import { ChevronDown, Info } from "lucide-react";
 import { cn } from "@newt-app/ui/lib/utils";
 import {
   antiSlopAvailable,
+  AUTH_PLUGINS,
   buildCommand,
   DEFAULT_NAME,
   deploymentOptions,
@@ -250,6 +251,7 @@ export function InteractiveFileTree({
     c.deployment === "none" ? null : c.deployment,
     c.todoExample ? "example app" : null,
     c.antiSlop ? "anti-slop" : null,
+    ...AUTH_PLUGINS.filter((plugin) => c[plugin]),
   ].filter((extra) => extra !== null);
 
   return (
@@ -401,6 +403,20 @@ export function InteractiveFileTree({
                           anti-slop
                         </DropdownMenuCheckboxItem>
                       )}
+                    </DropdownMenuGroup>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuGroup>
+                      <DropdownMenuLabel>Better Auth plugins</DropdownMenuLabel>
+                      {AUTH_PLUGINS.map((plugin) => (
+                        <DropdownMenuCheckboxItem
+                          key={plugin}
+                          checked={c[plugin]}
+                          onCheckedChange={(v) => set(plugin, v)}
+                          className="rounded-none font-mono text-xs"
+                        >
+                          {plugin}
+                        </DropdownMenuCheckboxItem>
+                      ))}
                     </DropdownMenuGroup>
                   </DropdownMenuContent>
                 </DropdownMenu>

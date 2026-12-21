@@ -57,6 +57,7 @@ const KNOWN_FLAGS = [
   "--nest",
   "--include-example",
   "--extras",
+  "--auth-plugins",
 ];
 
 // The only two free-form fields; "other" keeps an unknown version countable.
@@ -108,6 +109,8 @@ type Row = {
   nest: string;
   todo_example: number;
   anti_slop: number;
+  auth_organization: number;
+  auth_admin: number;
 };
 
 function parse(body: unknown, now: number): Row | null {
@@ -134,6 +137,9 @@ function parse(body: unknown, now: number): Row | null {
     nest: enumValue("nest", b.nest),
     todo_example: bool(b.todoExample),
     anti_slop: bool(b.antiSlop),
+    // Absent from every CLI that predates --auth-plugins, like stylex above.
+    auth_organization: b.authOrganization === undefined ? 0 : bool(b.authOrganization),
+    auth_admin: b.authAdmin === undefined ? 0 : bool(b.authAdmin),
   };
 
   // SAFETY: every field is `T | null` and this returns null unless all are set.
@@ -142,8 +148,9 @@ function parse(body: unknown, now: number): Row | null {
 
 const INSERT = `INSERT INTO runs (
   ts, cli_version, node_major, platform, mode, ci, explicit_flags,
-  shadcn, stylex, testing, database, linter, deployment, nest, todo_example, anti_slop
-) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`;
+  shadcn, stylex, testing, database, linter, deployment, nest, todo_example, anti_slop,
+  auth_organization, auth_admin
+) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`;
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {

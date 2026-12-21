@@ -76,6 +76,8 @@ export function buildPayload(report: RunReport) {
     nest: selection.nest,
     todoExample: selection.todoExample,
     antiSlop: selection.extras.includes("anti-slop"),
+    authOrganization: selection.authPlugins.includes("organization"),
+    authAdmin: selection.authPlugins.includes("admin"),
   };
 }
 

@@ -154,13 +154,16 @@ if [ "$DB" = sqlite ]; then
   EMAIL="smoke-$$@example.com"
   TITLE="smoke todo $$"
 
+  # better-auth rejects a POST that carries a cookie but no trusted Origin.
+  ORIGIN="origin: ${BETTER_AUTH_URL:-http://localhost:3000}"
+
   # Leaves the response body in RESP and its status in STATUS. The jar is both
   # read and written, so the sign-up cookie carries into every later call.
   request() { # method, url, [json body]
     local out
     if [ -n "${3:-}" ]; then
       out=$(curl -s -c "$JAR" -b "$JAR" -w '\n%{http_code}' --max-time 20 \
-        -X "$1" "$2" -H 'content-type: application/json' -d "$3")
+        -X "$1" "$2" -H "$ORIGIN" -H 'content-type: application/json' -d "$3")
     else
       out=$(curl -s -c "$JAR" -b "$JAR" -w '\n%{http_code}' --max-time 20 -X "$1" "$2")
     fi
@@ -186,6 +189,18 @@ if [ "$DB" = sqlite ]; then
   # back to a session row, which is what every guarded route depends on.
   request GET "$BASE/api/auth/get-session"
   expect "the session cookie resolves to a user" 200 "$EMAIL"
+
+  case "$FLAGS" in *--auth-plugins*organization*)
+    request POST "$BASE/api/auth/organization/create" \
+      "{\"name\":\"Smoke\",\"slug\":\"smoke-$$\"}"
+    expect "creating an organization persists it" 200 "smoke-$$"
+  esac
+
+  # A fresh sign-up has the user role, so a 403 proves the plugin is mounted.
+  case "$FLAGS" in *--auth-plugins*admin*)
+    request GET "$BASE/api/auth/admin/list-users"
+    expect "the admin api rejects a non-admin" 403 "not allowed"
+  esac
 
   if [ "$TODOS" = yes ]; then
     request POST "$BASE/api/todos" "{\"title\":\"$TITLE\"}"

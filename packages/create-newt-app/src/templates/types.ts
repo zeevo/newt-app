@@ -12,6 +12,7 @@ export type TemplateData = {
   deployment: "none" | "standalone" | "spa";
   linter: "eslint" | "oxc";
   antiSlop: boolean;
+  authPlugins: readonly AuthPlugin[];
   shadcn: boolean;
   todoExample: boolean;
   authSecret: string;
@@ -34,9 +35,12 @@ export type ModuleSelection = Selection & {
   testing: TemplateData["testing"];
   linter: "eslint" | "oxc";
   extras: readonly Extra[];
+  authPlugins: readonly AuthPlugin[];
 };
 
 export type Extra = "anti-slop";
+
+export type AuthPlugin = "organization" | "admin";
 
 // `when` makes precedence explicit: exactly one template may claim a filename
 // for a given selection, so no template can silently overwrite another.
