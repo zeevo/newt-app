@@ -3,12 +3,18 @@ import { describe, expect, it } from "vitest";
 import { selectModules } from "./index";
 import type { Extra, ModuleSelection, Nest, TemplateData } from "./types";
 import { versions } from "./versions";
-import { validateDeploymentCombo, validateExampleCombo, validateStylingCombo } from "../utils";
+import {
+  validateDeploymentCombo,
+  validateExampleCombo,
+  validateExtrasCombo,
+  validateStylingCombo,
+} from "../utils";
 
 const DEPLOYMENTS = ["none", "standalone", "spa"] as const;
 const NEST = ["on", "off", "di-only"] as const satisfies readonly Nest[];
 const TESTING = ["jest", "vitest"] as const;
 const DATABASES = ["sqlite", "postgres"] as const;
+const LINTERS = ["eslint", "oxc"] as const;
 const BOOLS = [true, false];
 const EXTRAS = [[], ["anti-slop"]] as const satisfies readonly (readonly Extra[])[];
 // The styling axis is three-way, but shadcn and stylex are mutually exclusive,
@@ -27,17 +33,20 @@ const combos: ModuleSelection[] = DEPLOYMENTS.flatMap((deployment) =>
     STYLING.flatMap(({ shadcn, stylex }) =>
       TESTING.flatMap((testing) =>
         DATABASES.flatMap((database) =>
-          BOOLS.flatMap((todoExample) =>
-            EXTRAS.map((extras) => ({
-              deployment,
-              nest,
-              shadcn,
-              stylex,
-              testing,
-              database,
-              todoExample,
-              extras,
-            })),
+          LINTERS.flatMap((linter) =>
+            BOOLS.flatMap((todoExample) =>
+              EXTRAS.map((extras) => ({
+                deployment,
+                nest,
+                shadcn,
+                stylex,
+                testing,
+                database,
+                linter,
+                todoExample,
+                extras,
+              })),
+            ),
           ),
         ),
       ),
@@ -46,6 +55,7 @@ const combos: ModuleSelection[] = DEPLOYMENTS.flatMap((deployment) =>
 )
   .filter(({ deployment, nest }) => validateDeploymentCombo(deployment, nest).valid)
   .filter(({ todoExample, nest }) => validateExampleCombo(todoExample, nest).valid)
+  .filter(({ extras, linter }) => validateExtrasCombo(extras, linter).valid)
   .filter(({ shadcn, stylex }) => validateStylingCombo(shadcn, stylex).valid);
 
 const label = (selection: ModuleSelection) =>
@@ -62,6 +72,7 @@ function renderCombo(selection: ModuleSelection) {
     testing: selection.testing,
     database: selection.database,
     deployment: selection.deployment,
+    linter: selection.linter,
     antiSlop: selection.extras.includes("anti-slop"),
     shadcn: selection.shadcn,
     todoExample: selection.todoExample,
@@ -169,6 +180,25 @@ describe(`template rendering across ${combos.length} selections`, () => {
   );
 });
 
+// The linter modules are alternatives, so a scaffold gets one toolchain's
+// config files and none of the other's.
+describe("linter config files follow the selected linter", () => {
+  it.each(combos.map((selection) => [label(selection), selection] as const))(
+    "%s",
+    (_name, selection) => {
+      const emitted = [...renderCombo(selection).files.keys()];
+      const prettier = emitted.filter((f) => f === ".prettierrc");
+      const oxfmt = emitted.filter((f) => f === ".oxfmtrc.json");
+
+      expect({ prettier, oxfmt }).toEqual(
+        selection.linter === "oxc"
+          ? { prettier: [], oxfmt: [".oxfmtrc.json"] }
+          : { prettier: [".prettierrc"], oxfmt: [] },
+      );
+    },
+  );
+});
+
 describe("anti-slop ships only with the extra", () => {
   it.each(combos.map((selection) => [label(selection), selection] as const))(
     "%s",
@@ -187,7 +217,8 @@ describe("anti-slop ships only with the extra", () => {
   );
 });
 
-// @shadcn/lint registers with oxlint only when there are shadcn components for it to check.
+// @shadcn/lint registers with whichever linter the scaffold uses, and only
+// when there are shadcn components for it to check.
 describe("@shadcn/lint ships with the shadcn option", () => {
   it.each(combos.map((selection) => [label(selection), selection] as const))(
     "%s",
@@ -198,7 +229,17 @@ describe("@shadcn/lint ships with the shadcn option", () => {
         .map(([filename]) => filename)
         .sort();
 
-      expect(mentions).toEqual(selection.shadcn ? [".oxlintrc.json", "package.json"] : []);
+      expect(mentions).toEqual(
+        !selection.shadcn
+          ? []
+          : selection.linter === "oxc"
+            ? [".oxlintrc.json", "package.json"]
+            : [
+                "packages/eslint-config/next.js",
+                "packages/eslint-config/package.json",
+                "packages/eslint-config/react-internal.js",
+              ],
+      );
       expect((files.get("AGENTS.md") ?? "").includes("pnpm lint")).toBe(selection.shadcn);
     },
   );

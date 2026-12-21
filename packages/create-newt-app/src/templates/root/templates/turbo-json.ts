@@ -14,7 +14,15 @@ export default {
     },
     "typecheck": {
       "dependsOn": ["^build"]
+    },<% if (linter !== "oxc") { %>
+    "lint": {
+      "dependsOn": ["^lint"],
+      "env": ["NODE_ENV"]
     },
+    "lint:fix": {
+      "dependsOn": ["^lint:fix"],
+      "env": ["NODE_ENV"]
+    },<% } %>
     "test": {
       "dependsOn": ["^build"]
     },

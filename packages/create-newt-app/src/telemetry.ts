@@ -71,8 +71,7 @@ export function buildPayload(report: RunReport) {
     stylex: selection.stylex,
     testing: selection.testing,
     database: selection.database,
-    // Not a choice any more, but the Worker rejects a payload without it.
-    linter: "oxc",
+    linter: selection.linter,
     deployment: selection.deployment,
     nest: selection.nest,
     todoExample: selection.todoExample,

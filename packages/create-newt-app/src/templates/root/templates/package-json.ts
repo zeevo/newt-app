@@ -6,6 +6,7 @@ export default {
   "scripts": {
     "build": "turbo run build",
     "dev": "turbo run dev",
+    "lint": "turbo run lint",
     "test": "turbo run test",
     "test:e2e": "turbo run test:e2e",
     "typecheck": "turbo run typecheck",
@@ -13,7 +14,7 @@ export default {
     "db:migrate": "turbo run migrate",
     "db:generate": "turbo run generate"
   },
-  "devDependencies": {<% if (shadcn) { %>
+  "devDependencies": {<% if (shadcn && linter === "oxc") { %>
     "@shadcn/lint": "<%= versions["@shadcn/lint"] %>",<% } %>
     "@types/node": "<%= versions["@types/node"] %>",
     "turbo": "<%= versions.turbo %>",

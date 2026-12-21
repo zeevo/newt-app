@@ -158,19 +158,20 @@ jobs:
           - "--shadcn --testing vitest --include-example"
           - "--nest di-only --testing vitest"
           - "--database postgres --include-example"
-          - "--shadcn --include-example"
-          - "--shadcn --extras anti-slop --include-example"
+          - "--shadcn --linter oxc --include-example"
+          - "--shadcn --linter oxc --extras anti-slop --include-example"
           - "--shadcn --nest di-only --include-example"
           - "--nest off --shadcn"
           - "--deployment standalone --include-example"
+          - "--deployment standalone --linter oxc --include-example"
           - "--deployment standalone --nest di-only --include-example"
-          - "--deployment standalone --nest di-only --shadcn --testing vitest --database postgres --extras anti-slop"
-          - "--deployment standalone --nest off"
+          - "--deployment standalone --nest di-only --shadcn --testing vitest --database postgres --linter oxc --extras anti-slop"
+          - "--deployment standalone --nest off --linter oxc"
           - "--deployment spa --include-example"
-          - "--deployment spa --shadcn --testing vitest --extras anti-slop"
+          - "--deployment spa --shadcn --testing vitest --linter oxc --extras anti-slop"
           - "--stylex --include-example"
           - "--stylex --nest di-only --include-example"
-          - "--stylex --deployment standalone --extras anti-slop --include-example"
+          - "--stylex --deployment standalone --linter oxc --extras anti-slop --include-example"
           - "--stylex --deployment spa --testing vitest --database postgres"
         # Every entry above scaffolds with --no-install --no-git, so pnpmInstall,
         # pnpmFormat and initGit never run. This include matches an existing
@@ -265,7 +266,7 @@ jobs:
         run: pnpm build
         working-directory: ${{ runner.temp }}/test-app
 
-      # The scaffolded lint is a bare oxlint, so without this
+      # An --linter oxc app has a bare oxlint for lint, so without this
       # nothing type checks it. Runs after the build because typecheck
       # dependsOn ^build: those upstream builds are cache hits here instead of
       # a second compile.

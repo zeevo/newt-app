@@ -25,17 +25,20 @@ const reachable: Config[] = NEST_MODES.flatMap((nest) =>
       (todoExampleAvailable(nest) ? [true, false] : [false]).flatMap((todoExample) =>
         (["jest", "vitest"] as const).flatMap((testing) =>
           (["sqlite", "postgres"] as const).flatMap((database) =>
-            [true, false].map((antiSlop) => ({
-              name: "my-app",
-              shadcn,
-              stylex,
-              testing,
-              database,
-              deployment,
-              nest,
-              todoExample,
-              antiSlop,
-            })),
+            (["eslint", "oxc"] as const).flatMap((linter) =>
+              (linter === "oxc" ? [true, false] : [false]).map((antiSlop) => ({
+                name: "my-app",
+                shadcn,
+                stylex,
+                testing,
+                database,
+                linter,
+                deployment,
+                nest,
+                todoExample,
+                antiSlop,
+              })),
+            ),
           ),
         ),
       ),
@@ -81,6 +84,16 @@ describe("buildCommand", () => {
     expect(invalid).toEqual([]);
   });
 
+  it("only offers anti-slop with the linter that can run it", () => {
+    const invalid = reachable
+      .map(buildCommand)
+      .filter(
+        (command) => command.includes("--extras anti-slop") && command.includes("--linter eslint"),
+      );
+
+    expect(invalid).toEqual([]);
+  });
+
   it("emits a config flag whenever shadcn is off, so the CLI stays non-interactive", () => {
     // With no flags the CLI prompts, and its interactive default turns shadcn
     // back on — the panel would be lying.
@@ -100,6 +113,7 @@ describe("buildCommand", () => {
         stylex: false,
         testing: "jest",
         database: "sqlite",
+        linter: "oxc",
         deployment: "none",
         nest: "on",
         todoExample: true,
