@@ -426,3 +426,25 @@ describe("the standalone compose file matches the selected database", () => {
     },
   );
 });
+
+// Kysely applies migrations in filename order, so the auth tables have to come
+// first for an app migration to reference "user". Nothing else may create them.
+describe("the auth tables come from the first checked-in migration", () => {
+  it.each(combos.map((selection) => [label(selection), selection] as const))(
+    "%s",
+    (_name, selection) => {
+      const { files } = renderCombo(selection);
+      const migrations = [...files.keys()]
+        .filter((filename) => filename.startsWith("packages/db/src/migrations/"))
+        .sort();
+      expect(migrations[0]).toBe("packages/db/src/migrations/0000_better_auth.ts");
+
+      const authMigrate = packageJsons(files).filter(([, contents]) =>
+        Object.values(JSON.parse(contents).scripts ?? {}).some((script) =>
+          String(script).includes("auth migrate"),
+        ),
+      );
+      expect(authMigrate).toEqual([]);
+    },
+  );
+});

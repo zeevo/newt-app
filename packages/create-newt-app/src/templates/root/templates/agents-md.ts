@@ -29,7 +29,8 @@ After making changes, run \`pnpm lint\` and fix all errors.<% } %>
 <% } else { -%>
 - There is no backend. API routes are served in-process by Next.js route handlers.
 <% } -%>
-- Migrations live in \`packages/db\`. Run \`pnpm db:migrate\`; scaffold a new one with \`pnpm db:make <name>\`.
+- Migrations live in \`packages/db/src/migrations\`, the better-auth tables included (\`0000_better_auth.ts\`). Run \`pnpm db:migrate\`; scaffold a new one with \`pnpm db:make <name>\`.
+- After changing the better-auth config (a plugin, a new field), run \`pnpm --filter @<%= projectName %>/auth generate\` against a migrated database. It writes only the SQL your database is missing, to \`packages/auth/better-auth_migrations/\`; port that into a new migration and delete the file.
 - Environment is read from the root \`.env\` (see \`.env.example\`): \`DATABASE_URL\`, \`BETTER_AUTH_URL\`, \`BETTER_AUTH_SECRET\`.
 <% if (nest !== 'off') { -%>
 - NestJS controllers must validate request bodies with a schema (the api registers a global \`StandardSchemaValidationPipe\`)<% if (todoExample) { %>; keep the todo controller as the reference for how to do it<% } %>.

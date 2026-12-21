@@ -83,8 +83,8 @@ probe() { # description, url, expected-status
 }
 
 # `pnpm build` never migrates, so the database has no tables yet. Kysely applies
-# the todo migration, and the better-auth CLI creates the user/session/account
-# tables. Every database needs this, not just the one the signup flow uses:
+# the checked-in migrations: the better-auth tables, then the todo table. Every
+# database needs this, not just the one the signup flow uses:
 # better-auth validates the schema on each request, so an unmigrated database
 # turns the get-session probe below into a 500.
 pnpm db:migrate > "$LOG_DIR/migrate.log" 2>&1 || fail "db:migrate failed" migrate
