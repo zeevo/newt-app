@@ -10,7 +10,7 @@ export default {
       "env": ["DATABASE_URL"],
       "dependsOn": ["^build"],
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
-      "outputs": [".next/**", "!.next/cache/**", "dist/**"<% if (deployment === "spa") { %>, "out/**"<% } %>]
+      "outputs": [<% if (frontend === "next") { %>".next/**", "!.next/cache/**", <% } %>"dist/**"<% if (frontend === "next" && deployment === "spa") { %>, "out/**"<% } %>]
     },
     "typecheck": {
       "dependsOn": ["^build"]

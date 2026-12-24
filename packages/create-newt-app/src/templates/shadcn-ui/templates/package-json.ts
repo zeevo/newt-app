@@ -7,7 +7,9 @@ export default {
   "type": "module",
   "exports": {
     "./globals.css": "./src/styles/globals.css",
+<% if (frontend === 'next') { -%>
     "./postcss.config": "./postcss.config.mjs",
+<% } -%>
     "./lib/highlighter": "./src/lib/highlighter.tsx",
     "./lib/*": "./src/lib/*.ts",
     "./components/*": "./src/components/*.tsx",
@@ -37,13 +39,18 @@ export default {
     "tw-animate-css": "<%= versions["tw-animate-css"] %>"
   },
   "peerDependencies": {
+<% if (frontend === 'next') { -%>
     "next": ">=15.0.0",
+<% } -%>
     "react": ">=19.0.0",
-    "react-dom": ">=19.0.0"
+    "react-dom": ">=19.0.0"<% if (frontend === 'vite') { %>,
+    "react-router": ">=8.0.0"<% } %>
   },
   "devDependencies": {
     "@<%= projectName %>/typescript-config": "workspace:*",
+<% if (frontend === 'next') { -%>
     "@tailwindcss/postcss": "<%= versions["@tailwindcss/postcss"] %>",
+<% } -%>
     "@types/node": "<%= versions["@types/node"] %>",
     "@types/react": "<%= versions["@types/react"] %>",
     "@types/react-dom": "<%= versions["@types/react-dom"] %>",

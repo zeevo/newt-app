@@ -2,8 +2,10 @@ import type { Selection } from "../../types";
 export default {
   when: (s: Selection) => !s.shadcn,
   filename: "apps/web/app/providers.tsx",
-  template: `'use client';
+  template: `<% if (frontend === 'next') { -%>
+'use client';
 
+<% } -%>
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useState } from 'react';
 

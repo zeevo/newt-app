@@ -7,13 +7,20 @@ export default {
   "private": true,
   "exports": {
     "./base": "./base.js",
+<% if (frontend === 'next') { -%>
     "./next-js": "./next.js",
-    "./react-internal": "./react-internal.js"
+<% } -%>
+    "./react-internal": "./react-internal.js"<% if (frontend === 'vite') { %>,
+    "./vite": "./vite.js"<% } %>
   },
   "devDependencies": {
     "@eslint/js": "<%= versions["@eslint/js"] %>",
-    "@next/eslint-plugin-next": "<%= versions["@next/eslint-plugin-next"] %>",<% if (shadcn) { %>
-    "@shadcn/lint": "<%= versions["@shadcn/lint"] %>",<% } %>
+<% if (frontend === 'next') { -%>
+    "@next/eslint-plugin-next": "<%= versions["@next/eslint-plugin-next"] %>",
+<% } -%>
+<% if (shadcn) { -%>
+    "@shadcn/lint": "<%= versions["@shadcn/lint"] %>",
+<% } -%>
     "eslint": "<%= versions.eslint %>",
     "eslint-config-prettier": "<%= versions["eslint-config-prettier"] %>",
     "eslint-plugin-only-warn": "<%= versions["eslint-plugin-only-warn"] %>",

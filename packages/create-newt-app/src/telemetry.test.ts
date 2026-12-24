@@ -5,6 +5,7 @@ import type { ModuleSelection } from "./templates";
 const selection: ModuleSelection = {
   deployment: "standalone",
   nest: "on",
+  frontend: "next",
   todoExample: true,
   shadcn: true,
   stylex: false,
@@ -87,6 +88,7 @@ describe("payload", () => {
       linter: "oxc",
       deployment: "standalone",
       nest: "on",
+      frontend: "next",
       todoExample: true,
       antiSlop: true,
     });
@@ -120,6 +122,7 @@ describe("payload", () => {
       "database",
       "deployment",
       "explicitFlags",
+      "frontend",
       "linter",
       "mode",
       "nest",

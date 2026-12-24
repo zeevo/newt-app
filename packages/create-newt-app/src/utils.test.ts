@@ -13,6 +13,7 @@ import {
   validateExampleCombo,
   validateExtrasCombo,
   validateFlagValue,
+  validateFrontendCombo,
   validateNodeVersion,
   validateProjectName,
   validateTestingCombo,
@@ -23,6 +24,7 @@ import { versions } from "./templates/versions";
 const templateData: TemplateData = {
   projectName: "my-app",
   nest: "on",
+  frontend: "next",
   testing: "jest",
   database: "sqlite",
   deployment: "none",
@@ -138,6 +140,21 @@ describe("scaffolding into the current directory", () => {
       valid: false,
       error: "The current directory is not empty",
     });
+  });
+});
+
+describe("validateFrontendCombo", () => {
+  it("accepts vite only as a tailwind spa served by nest", () => {
+    expect(validateFrontendCombo("vite", "spa", "on", false).valid).toBe(true);
+    expect(validateFrontendCombo("vite", "spa", "off", false).error).toContain("--nest off");
+    expect(validateFrontendCombo("vite", "spa", "di-only", false).error).toContain("di-only");
+    expect(validateFrontendCombo("vite", "standalone", "on", false).error).toContain("standalone");
+    expect(validateFrontendCombo("vite", "none", "on", false).error).toContain("none");
+    expect(validateFrontendCombo("vite", "spa", "on", true).error).toContain("--stylex");
+  });
+
+  it("leaves next to the other validators", () => {
+    expect(validateFrontendCombo("next", "standalone", "off", true).valid).toBe(true);
   });
 });
 

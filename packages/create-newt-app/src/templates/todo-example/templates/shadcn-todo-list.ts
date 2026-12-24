@@ -1,7 +1,9 @@
 export default {
   filename: "apps/web/app/todo-list.tsx",
-  template: `'use client';
+  template: `<% if (frontend === 'next') { -%>
+'use client';
 
+<% } -%>
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm } from '@tanstack/react-form';
 import { authClient } from '@/lib/auth-client';

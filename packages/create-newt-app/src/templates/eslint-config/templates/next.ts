@@ -7,20 +7,25 @@ import tseslint from "typescript-eslint";
 import pluginReactHooks from "eslint-plugin-react-hooks";
 import pluginReact from "eslint-plugin-react";
 import globals from "globals";
+<% if (frontend === 'next') { -%>
 import pluginNext from "@next/eslint-plugin-next";
+<% } -%>
 import { config as baseConfig } from "./base.js";<% if (shadcn) { %>
 import { plugin as shadcn } from "@shadcn/lint";<% } %>
 
 /**
- * A custom ESLint configuration for libraries that use Next.js.
+ * A custom ESLint configuration for <%= frontend === 'vite' ? 'apps that use Vite' : 'libraries that use Next.js' %>.
  *
  * @type {import("eslint").Linter.Config[]}
  * */
-export const nextJsConfig = [
+export const <%= frontend === 'vite' ? 'viteConfig' : 'nextJsConfig' %> = [
   ...baseConfig,
   js.configs.recommended,
   eslintConfigPrettier,
   ...tseslint.configs.recommended,
+<% if (frontend === 'vite') { -%>
+  globalIgnores(["dist/**"]),
+<% } else { -%>
   globalIgnores([
     // Default ignores of eslint-config-next:
     ".next/**",
@@ -28,16 +33,22 @@ export const nextJsConfig = [
     "build/**",
     "next-env.d.ts",
   ]),
+<% } -%>
   {
     ...pluginReact.configs.flat.recommended,
     languageOptions: {
       ...pluginReact.configs.flat.recommended.languageOptions,
       globals: {
+<% if (frontend === 'vite') { -%>
+        ...globals.browser,
+<% } else { -%>
         ...globals.serviceworker,
         ...globals.node,
+<% } -%>
       },
     },
   },
+<% if (frontend === 'next') { -%>
   {
     plugins: {
       "@next/next": pluginNext,
@@ -47,6 +58,7 @@ export const nextJsConfig = [
       ...pluginNext.configs["core-web-vitals"].rules,
     },
   },
+<% } -%>
   {
     plugins: {
       "react-hooks": pluginReactHooks,

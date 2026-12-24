@@ -74,6 +74,7 @@ export function buildPayload(report: RunReport) {
     linter: selection.linter,
     deployment: selection.deployment,
     nest: selection.nest,
+    frontend: selection.frontend,
     todoExample: selection.todoExample,
     antiSlop: selection.extras.includes("anti-slop"),
   };

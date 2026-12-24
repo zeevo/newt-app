@@ -4,8 +4,11 @@ import type { Versions } from "./versions";
 // injector inside the Next.js process, "off" ships no Nest at all.
 export type Nest = "on" | "off" | "di-only";
 
+export type Frontend = "next" | "vite";
+
 export type TemplateData = {
   projectName: string;
+  frontend: Frontend;
   nest: Nest;
   testing: "jest" | "vitest";
   database: "sqlite" | "postgres";
@@ -20,6 +23,7 @@ export type TemplateData = {
 // Every option a template can select on. Kept separate from TemplateData
 // because these steer *which* template is used, not what it renders.
 export type Selection = {
+  frontend: Frontend;
   deployment: "none" | "standalone" | "spa";
   nest: Nest;
   todoExample: boolean;

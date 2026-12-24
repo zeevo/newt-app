@@ -231,6 +231,49 @@ export function validateDeploymentCombo(deployment: string, nest: string): Valid
   return { valid: true };
 }
 
+export function validateFrontendCombo(
+  frontend: string,
+  deployment: string,
+  nest: string,
+  stylex: boolean,
+): ValidationResult {
+  if (frontend !== "vite") {
+    return { valid: true };
+  }
+
+  if (nest !== "on") {
+    return {
+      valid: false,
+      error:
+        `--frontend vite cannot be combined with --nest ${nest}.\n` +
+        "Vite builds a client-only app, so NestJS has to serve it and the API.\n" +
+        "Pick one: --nest on, or --frontend next.",
+    };
+  }
+
+  if (deployment !== "spa") {
+    return {
+      valid: false,
+      error:
+        `--frontend vite cannot be combined with --deployment ${deployment}.\n` +
+        "Vite builds a client-only app that NestJS serves, which is --deployment spa.\n" +
+        "Pick one: drop --deployment, or --frontend next.",
+    };
+  }
+
+  if (stylex) {
+    return {
+      valid: false,
+      error:
+        "--frontend vite cannot be combined with --stylex.\n" +
+        "The StyleX build is only wired up for Next.js. Pick one: drop --stylex for\n" +
+        "Tailwind, or --frontend next.",
+    };
+  }
+
+  return { valid: true };
+}
+
 export function validateExampleCombo(todoExample: boolean, nest: string): ValidationResult {
   if (todoExample && nest === "off") {
     return {

@@ -1,6 +1,7 @@
 import { fileURLToPath } from "node:url";
 import root from "./root/index";
 import web from "./web/index";
+import { toVite, webVite } from "./web-vite/index";
 import api from "./api/index";
 import auth from "./auth/index";
 import { dbSqlite, dbPostgres } from "./db/index";
@@ -42,6 +43,7 @@ export function getStaticFilePath(name: string): string {
 export const templates = {
   root,
   web,
+  webVite,
   api,
   auth,
   dbSqlite,
@@ -79,8 +81,18 @@ const E2E_FILES = [
 // The single source of truth for which modules a selection scaffolds. Kept here
 // rather than in the CLI so the render tests exercise the real selection.
 export function selectModules(selection: ModuleSelection): Module[] {
-  const { deployment, nest, todoExample, shadcn, stylex, database, linter, testing, extras } =
-    selection;
+  const {
+    frontend,
+    deployment,
+    nest,
+    todoExample,
+    shadcn,
+    stylex,
+    database,
+    linter,
+    testing,
+    extras,
+  } = selection;
 
   const deploymentModule =
     deployment === "standalone"
@@ -122,7 +134,7 @@ export function selectModules(selection: ModuleSelection): Module[] {
   const nestModule =
     nest === "di-only" ? nestDiOnlyModule : nest === "off" ? nestOff : apiControllers;
 
-  return [
+  const modules = [
     root,
     webModule,
     ...(nest === "off" ? [] : [api]),
@@ -146,4 +158,6 @@ export function selectModules(selection: ModuleSelection): Module[] {
         ]
       : []),
   ];
+
+  return frontend === "vite" ? [...modules.map(toVite), webVite] : modules;
 }

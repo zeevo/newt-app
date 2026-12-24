@@ -51,6 +51,7 @@ const { templates } = await import(`${bundle}?t=${process.pid}`);
 
 const data = {
   projectName: "newt-app",
+  frontend: "next",
   testing: "jest",
   database: "sqlite",
   deployment: "none",

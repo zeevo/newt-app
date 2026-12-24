@@ -3,7 +3,7 @@ export default {
   template: `{
   "$schema": "https://ui.shadcn.com/schema.json",
   "style": "base-nova",
-  "rsc": true,
+  "rsc": <%= frontend === 'next' %>,
   "tsx": true,
   "tailwind": {
     "config": "",
