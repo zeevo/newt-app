@@ -2,7 +2,7 @@ export default {
   filename: "README.md",
   template: `# <%= projectName %>
 
-Full-stack monorepo: Next.js 16<% if (nest !== 'off') { %> + NestJS 12<% } %> + better-auth + <%= database === 'postgres' ? 'Postgres' : 'SQLite' %>.
+Full-stack monorepo: <%= frontend === 'vite' ? 'Vite 8 + React Router 8' : 'Next.js 16' %><% if (nest !== 'off') { %> + NestJS 12<% } %> + better-auth + <%= database === 'postgres' ? 'Postgres' : 'SQLite' %>.
 
 ## Quick start
 
@@ -27,7 +27,7 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ## Production
 
-NestJS serves the static export and the API from one origin, so point \`BETTER_AUTH_URL\` at it:
+NestJS serves the <%= frontend === 'vite' ? 'Vite build' : 'static export' %> and the API from one origin, so point \`BETTER_AUTH_URL\` at it:
 
 \`\`\`sh
 pnpm db:migrate && pnpm build
@@ -71,7 +71,7 @@ Set in \`.env\` (a committed \`.env.example\` documents each one):
 
 ## Layout
 
-- **\`apps/web\`**: Next.js frontend (port 3000)
+- **\`apps/web\`**: <%= frontend === 'vite' ? 'Vite + React Router' : 'Next.js' %> frontend (port 3000)
 <% if (nest === 'on') { -%>
 - **\`apps/api\`**: NestJS backend (port 3001)
 <% } else if (nest === 'di-only') { -%>

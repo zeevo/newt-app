@@ -1,11 +1,13 @@
 export default {
   filename: "AGENTS.md",
-  template: `<!-- BEGIN:nextjs-agent-rules -->
+  template: `<% if (frontend === 'next') { -%>
+<!-- BEGIN:nextjs-agent-rules -->
 # This is NOT the Next.js you know
 
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in \`node_modules/next/dist/docs/\` before writing any code. Heed deprecation notices.
 <!-- END:nextjs-agent-rules -->
 
+<% } -%>
 <!-- BEGIN:turborepo-agent-rules -->
 
 # This is NOT the Turborepo you know
@@ -23,7 +25,10 @@ After making changes, run \`pnpm lint\` and fix all errors.<% } %>
 
 - **web** runs on port 3000<% if (nest === 'on') { %>; **api** (NestJS) runs on port 3001<% } %>.
 <% if (nest === 'on') { -%>
-- In development, \`apps/web\` rewrites \`/api/*\` to \`http://localhost:3001/api/*\` (see \`apps/web/next.config.js\`). The backend is a separate process; start both from the repo root with \`pnpm dev\`.
+- In development, \`apps/web\` <%= frontend === 'vite' ? 'proxies' : 'rewrites' %> \`/api/*\` to \`http://localhost:3001/api/*\` (see \`apps/web/<%= frontend === 'vite' ? 'vite.config.ts' : 'next.config.js' %>\`). The backend is a separate process; start both from the repo root with \`pnpm dev\`.
+<% if (frontend === 'vite') { -%>
+- \`apps/web\` is a client-only app. Routes are declared in \`apps/web/src/main.tsx\` with React Router's \`createBrowserRouter\`. In production NestJS serves \`apps/web/dist\` and answers unknown paths with \`index.html\`.
+<% } -%>
 <% } else if (nest === 'di-only') { -%>
 - There is no separate backend process. API routes are Next.js route handlers that resolve NestJS providers in-process.
 <% } else { -%>

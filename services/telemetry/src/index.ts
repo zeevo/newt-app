@@ -31,6 +31,7 @@ const ENUMS = {
   linter: ["eslint", "oxc"],
   deployment: ["none", "standalone", "spa"],
   nest: ["on", "off", "di-only"],
+  frontend: ["next", "vite"],
   ci: [
     "none",
     "unknown",
@@ -55,6 +56,7 @@ const KNOWN_FLAGS = [
   "--linter",
   "--deployment",
   "--nest",
+  "--frontend",
   "--include-example",
   "--extras",
 ];
@@ -108,6 +110,7 @@ type Row = {
   nest: string;
   todo_example: number;
   anti_slop: number;
+  frontend: string;
 };
 
 function parse(body: unknown, now: number): Row | null {
@@ -134,6 +137,8 @@ function parse(body: unknown, now: number): Row | null {
     nest: enumValue("nest", b.nest),
     todo_example: bool(b.todoExample),
     anti_slop: bool(b.antiSlop),
+    // Absent from every CLI that predates --frontend, all of which emit Next.js.
+    frontend: b.frontend === undefined ? "next" : enumValue("frontend", b.frontend),
   };
 
   // SAFETY: every field is `T | null` and this returns null unless all are set.
@@ -142,8 +147,8 @@ function parse(body: unknown, now: number): Row | null {
 
 const INSERT = `INSERT INTO runs (
   ts, cli_version, node_major, platform, mode, ci, explicit_flags,
-  shadcn, stylex, testing, database, linter, deployment, nest, todo_example, anti_slop
-) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`;
+  shadcn, stylex, testing, database, linter, deployment, nest, todo_example, anti_slop, frontend
+) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`;
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {

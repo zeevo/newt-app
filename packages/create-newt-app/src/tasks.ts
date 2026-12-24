@@ -31,6 +31,7 @@ export async function scaffold(
 
   const templateData: TemplateData = {
     projectName: options.name,
+    frontend: options.selection.frontend,
     nest: options.selection.nest,
     testing: options.testing,
     database: options.database,

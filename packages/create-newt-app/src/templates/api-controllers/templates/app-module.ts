@@ -12,9 +12,9 @@ import { AppService } from './app.service';
 
 @Module({
 <% if (deployment === 'spa') { %>  imports: [
-    // serves apps/web's static export; resolved from dist/, so it works from any cwd
+    // serves apps/web's <%= frontend === 'vite' ? 'build' : 'static export' %>; resolved from dist/, so it works from any cwd
     ServeStaticModule.forRoot({
-      rootPath: join(__dirname, '../../web/out'),
+      rootPath: join(__dirname, '../../web/<%= frontend === 'vite' ? 'dist' : 'out' %>'),
       exclude: ['/api/{*splat}', '/{*path}.:ext'],
     }),
     AuthModule.forRoot({ auth }),

@@ -18,7 +18,7 @@ LOG_DIR="$(mktemp -d)"
 cd "$APP_DIR"
 
 case "$FLAGS" in
-  *--deployment\ spa*)        MODE=spa ;;
+  *--deployment\ spa*|*--frontend\ vite*) MODE=spa ;;
   *--deployment\ standalone*) MODE=standalone ;;
   *)                          MODE=default ;;
 esac
@@ -136,6 +136,16 @@ probe "auth is mounted"           "$BASE/api/auth/get-session"  200
 # an unmatched /api path must 404 from the router, not 500 out of middleware
 probe "unknown api route 404s"    "$BASE/api/__nope__"          404
 [ "$TODOS" = yes ] && probe "auth guard rejects anonymous" "$BASE/api/todos" 401
+
+# The router runs in the browser, so a deep link has to come back as the shell
+# while a missing asset still 404s.
+case "$FLAGS" in
+  *--frontend\ vite*)
+    curl -sf "$WEB/some/client/route" | grep -q '<div id="root">' || fail "deep link did not serve index.html" api
+    echo "  ok  deep link serves index.html"
+    probe "missing asset 404s" "$WEB/assets/nope.js" 404
+    ;;
+esac
 
 # With nest off the handler is a plain Next route, and says so.
 if [ "$NEST" = off ]; then HELLO="Hello from Next"; else HELLO="Hello from Nest"; fi

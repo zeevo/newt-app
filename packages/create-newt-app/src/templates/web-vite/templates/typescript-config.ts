@@ -1,0 +1,15 @@
+export default {
+  filename: "packages/typescript-config/vite.json",
+  template: `{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "./base.json",
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "noEmit": true,
+    "declaration": false,
+    "declarationMap": false
+  }
+}`,
+};

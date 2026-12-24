@@ -4,7 +4,13 @@ import chalk from "chalk";
 import pkg from "../package.json" with { type: "json" };
 import { Command } from "commander";
 import * as p from "@clack/prompts";
-import { selectModules, type Extra, type ModuleSelection, type Nest } from "./templates";
+import {
+  selectModules,
+  type Extra,
+  type Frontend,
+  type ModuleSelection,
+  type Nest,
+} from "./templates";
 import { hasCommand, initGit, pnpmFormat, pnpmInstall, scaffold } from "./tasks.js";
 import { reportRun } from "./telemetry.js";
 import {
@@ -13,6 +19,7 @@ import {
   validateDeploymentCombo,
   validateExampleCombo,
   validateExtrasCombo,
+  validateFrontendCombo,
   validateStylingCombo,
   validateTestingCombo,
   validateFlagValue,
@@ -26,6 +33,7 @@ const LINTER_CHOICES = ["eslint", "oxc"] as const;
 const DEPLOYMENT_CHOICES = ["none", "standalone", "spa"] as const;
 const NEST_CHOICES = ["on", "off", "di-only"] as const satisfies readonly Nest[];
 const EXTRAS_CHOICES = ["anti-slop"] as const satisfies readonly Extra[];
+const FRONTEND_CHOICES = ["next", "vite"] as const satisfies readonly Frontend[];
 
 type Testing = (typeof TESTING_CHOICES)[number];
 type Database = (typeof DATABASE_CHOICES)[number];
@@ -41,6 +49,7 @@ type Answers = {
   linter?: Linter;
   deployment?: Deployment;
   nest?: Nest;
+  frontend?: Frontend;
   todoExample?: boolean;
   extras?: Extra[];
 };
@@ -57,6 +66,7 @@ type Options = {
   linter: Linter;
   deployment: Deployment;
   nest: Nest;
+  frontend: Frontend;
   includeExample: boolean;
   extras: readonly Extra[];
   explicitFlags: readonly string[];
@@ -81,18 +91,6 @@ export async function doInit(options: Options) {
         }),
     }),
     ...(!options.nonInteractive && {
-      shadcn: () =>
-        p.confirm({
-          message: "Use shadcn/ui?",
-          initialValue: true,
-        }),
-      stylex: ({ results }) =>
-        results.shadcn
-          ? undefined
-          : p.confirm({
-              message: "Use StyleX instead of Tailwind?",
-              initialValue: false,
-            }),
       nest: () =>
         p.select<Nest>({
           message: "NestJS?",
@@ -107,6 +105,30 @@ export async function doInit(options: Options) {
           ],
           initialValue: "on",
         }),
+      // Vite has no server of its own, so it needs a Nest that can serve it.
+      frontend: ({ results }) =>
+        results.nest === "on"
+          ? p.select<Frontend>({
+              message: "Frontend?",
+              options: [
+                { value: "next", label: "Next.js" },
+                { value: "vite", label: "Vite", hint: "single-page app served by NestJS" },
+              ],
+              initialValue: "next",
+            })
+          : undefined,
+      shadcn: () =>
+        p.confirm({
+          message: "Use shadcn/ui?",
+          initialValue: true,
+        }),
+      stylex: ({ results }) =>
+        results.shadcn || results.frontend === "vite"
+          ? undefined
+          : p.confirm({
+              message: "Use StyleX instead of Tailwind?",
+              initialValue: false,
+            }),
       // Every testing config, script and dev dependency lands in apps/api,
       // which `off` never scaffolds.
       testing: ({ results }) =>
@@ -162,29 +184,31 @@ export async function doInit(options: Options) {
               initialValue: true,
             }),
       deployment: ({ results }) =>
-        p.select<Deployment>({
-          message: "Deployment?",
-          options: [
-            { value: "none", label: "None", hint: "skip" },
-            {
-              value: "standalone",
-              label: "Standalone + Dockerfile",
-              hint: "Dockerfiles + docker-compose.yml",
-            },
-            // SPA hands a static export to NestJS to serve, so it needs a Nest
-            // with its own HTTP server: di-only has none, and off has no Nest
-            ...(results.nest === "on"
-              ? [
-                  {
-                    value: "spa" as const,
-                    label: "SPA Mode",
-                    hint: "static export served by NestJS",
-                  },
-                ]
-              : []),
-          ],
-          initialValue: "none",
-        }),
+        results.frontend === "vite"
+          ? undefined
+          : p.select<Deployment>({
+              message: "Deployment?",
+              options: [
+                { value: "none", label: "None", hint: "skip" },
+                {
+                  value: "standalone",
+                  label: "Standalone + Dockerfile",
+                  hint: "Dockerfiles + docker-compose.yml",
+                },
+                // SPA hands a static export to NestJS to serve, so it needs a Nest
+                // with its own HTTP server: di-only has none, and off has no Nest
+                ...(results.nest === "on"
+                  ? [
+                      {
+                        value: "spa" as const,
+                        label: "SPA Mode",
+                        hint: "static export served by NestJS",
+                      },
+                    ]
+                  : []),
+              ],
+              initialValue: "none",
+            }),
     }),
   };
 
@@ -227,9 +251,16 @@ export async function doInit(options: Options) {
       ? options.database
       : (answers.database ?? "sqlite");
     const linter: Linter = options.nonInteractive ? options.linter : (answers.linter ?? "oxc");
-    const deployment: Deployment = options.nonInteractive
-      ? options.deployment
-      : (answers.deployment ?? "none");
+    const frontend: Frontend = options.nonInteractive
+      ? options.frontend
+      : (answers.frontend ?? "next");
+    // spa is the only way to deploy Vite, so it is implied unless overridden.
+    const impliesSpa = frontend === "vite" && !options.explicitFlags.includes("--deployment");
+    const deployment: Deployment = impliesSpa
+      ? "spa"
+      : options.nonInteractive
+        ? options.deployment
+        : (answers.deployment ?? "none");
     const nest: Nest = options.nonInteractive ? options.nest : (answers.nest ?? "on");
     const todoExample = options.nonInteractive
       ? options.includeExample
@@ -241,6 +272,11 @@ export async function doInit(options: Options) {
     const stylingCombo = validateStylingCombo(useShadcn, useStylex);
     if (!stylingCombo.valid) {
       throw new Error(stylingCombo.error);
+    }
+
+    const frontendCombo = validateFrontendCombo(frontend, deployment, nest, useStylex);
+    if (!frontendCombo.valid) {
+      throw new Error(frontendCombo.error);
     }
 
     const deploymentCombo = validateDeploymentCombo(deployment, nest);
@@ -264,6 +300,7 @@ export async function doInit(options: Options) {
     }
 
     const selection: ModuleSelection = {
+      frontend,
       deployment,
       nest,
       todoExample,
@@ -394,6 +431,7 @@ program
   .option("--linter <linter>", "Linter: oxc or eslint", "oxc")
   .option("--deployment <strategy>", "Deployment: none, standalone, or spa", "none")
   .option("--nest <mode>", "NestJS: on, off, or di-only", "on")
+  .option("--frontend <framework>", "Frontend: next, or vite (implies --deployment spa)", "next")
   .option("--include-example", "Include the todo example", false)
   .option("--extras <list>", "Extras, comma-separated: anti-slop", "")
   .action(
@@ -410,6 +448,7 @@ program
         linter: string;
         deployment: string;
         nest: string;
+        frontend: string;
         includeExample: boolean;
         extras: string;
       },
@@ -426,6 +465,7 @@ program
         linter: "--linter",
         deployment: "--deployment",
         nest: "--nest",
+        frontend: "--frontend",
         includeExample: "--include-example",
         extras: "--extras",
       } as const;
@@ -456,6 +496,7 @@ program
           allowed: DEPLOYMENT_CHOICES,
         },
         { flag: "--nest", value: options.nest, allowed: NEST_CHOICES },
+        { flag: "--frontend", value: options.frontend, allowed: FRONTEND_CHOICES },
         ...extras.map((extra) => ({
           flag: "--extras",
           value: extra,
@@ -486,6 +527,7 @@ program
         linter: options.linter as Linter,
         deployment: options.deployment as Deployment,
         nest: options.nest as Nest,
+        frontend: options.frontend as Frontend,
         includeExample: options.includeExample,
         extras: extras as Extra[],
         explicitFlags,

@@ -1,16 +1,18 @@
 import ejs from "ejs";
 import { describe, expect, it } from "vitest";
 import { selectModules } from "./index";
-import type { Extra, ModuleSelection, Nest, TemplateData } from "./types";
+import type { Extra, Frontend, ModuleSelection, Nest, TemplateData } from "./types";
 import { versions } from "./versions";
 import {
   validateDeploymentCombo,
   validateExampleCombo,
   validateExtrasCombo,
+  validateFrontendCombo,
   validateStylingCombo,
 } from "../utils";
 
 const DEPLOYMENTS = ["none", "standalone", "spa"] as const;
+const FRONTENDS = ["next", "vite"] as const satisfies readonly Frontend[];
 const NEST = ["on", "off", "di-only"] as const satisfies readonly Nest[];
 const TESTING = ["jest", "vitest"] as const;
 const DATABASES = ["sqlite", "postgres"] as const;
@@ -35,17 +37,20 @@ const combos: ModuleSelection[] = DEPLOYMENTS.flatMap((deployment) =>
         DATABASES.flatMap((database) =>
           LINTERS.flatMap((linter) =>
             BOOLS.flatMap((todoExample) =>
-              EXTRAS.map((extras) => ({
-                deployment,
-                nest,
-                shadcn,
-                stylex,
-                testing,
-                database,
-                linter,
-                todoExample,
-                extras,
-              })),
+              EXTRAS.flatMap((extras) =>
+                FRONTENDS.map((frontend) => ({
+                  frontend,
+                  deployment,
+                  nest,
+                  shadcn,
+                  stylex,
+                  testing,
+                  database,
+                  linter,
+                  todoExample,
+                  extras,
+                })),
+              ),
             ),
           ),
         ),
@@ -53,6 +58,10 @@ const combos: ModuleSelection[] = DEPLOYMENTS.flatMap((deployment) =>
     ),
   ),
 )
+  .filter(
+    ({ frontend, deployment, nest, stylex }) =>
+      validateFrontendCombo(frontend, deployment, nest, stylex).valid,
+  )
   .filter(({ deployment, nest }) => validateDeploymentCombo(deployment, nest).valid)
   .filter(({ todoExample, nest }) => validateExampleCombo(todoExample, nest).valid)
   .filter(({ extras, linter }) => validateExtrasCombo(extras, linter).valid)
@@ -68,6 +77,7 @@ const label = (selection: ModuleSelection) =>
 function renderCombo(selection: ModuleSelection) {
   const data: TemplateData = {
     projectName: "my-app",
+    frontend: selection.frontend,
     nest: selection.nest,
     testing: selection.testing,
     database: selection.database,
@@ -238,7 +248,12 @@ describe("@shadcn/lint ships with the shadcn option", () => {
                 "packages/eslint-config/next.js",
                 "packages/eslint-config/package.json",
                 "packages/eslint-config/react-internal.js",
-              ],
+                "packages/eslint-config/vite.js",
+              ].filter(
+                (filename) =>
+                  filename !==
+                  `packages/eslint-config/${selection.frontend === "vite" ? "next" : "vite"}.js`,
+              ),
       );
       expect((files.get("AGENTS.md") ?? "").includes("pnpm lint")).toBe(selection.shadcn);
     },
@@ -378,13 +393,17 @@ describe("the landing page matches the selected nest mode", () => {
     "%s",
     (_name, selection) => {
       const { files } = renderCombo(selection);
-      const page = files.get("apps/web/app/page.tsx") ?? "";
-      const layout = files.get("apps/web/app/layout.tsx") ?? "";
+      const vite = selection.frontend === "vite";
+      const page = files.get(vite ? "apps/web/src/routes/home.tsx" : "apps/web/app/page.tsx") ?? "";
+      const shell = files.get(vite ? "apps/web/index.html" : "apps/web/app/layout.tsx") ?? "";
 
-      const tagline =
-        selection.nest === "off" ? "Next.js + better-auth = Newt" : "Next + Nest = Newt";
+      const tagline = vite
+        ? "Vite + Nest = Newt"
+        : selection.nest === "off"
+          ? "Next.js + better-auth = Newt"
+          : "Next + Nest = Newt";
       expect(page).toContain(tagline);
-      expect(layout).toContain(`description: "${tagline}"`);
+      expect(shell).toContain(tagline);
 
       expect(page).toContain("GET /api/hello");
       if (selection.nest === "on") {
@@ -425,4 +444,30 @@ describe("the standalone compose file matches the selected database", () => {
       expect(compose).toContain("condition: service_completed_successfully");
     },
   );
+});
+
+// The vite frontend reuses the Next.js pages at other paths, so a file or import
+// left behind only shows up when the scaffolded app fails to build.
+describe("the vite frontend ships no Next.js", () => {
+  it.each(
+    combos
+      .filter((selection) => selection.frontend === "vite")
+      .map((selection) => [label(selection), selection] as const),
+  )("%s", (_name, selection) => {
+    const { files } = renderCombo(selection);
+
+    const leftovers = [...files.keys()].filter((filename) =>
+      /^apps\/web\/(app|lib)\/|next/.test(filename),
+    );
+    expect(leftovers).toEqual([]);
+
+    const mentions = [...files]
+      .filter(([, contents]) =>
+        /from ["']next\/|"next"|@next\/|nextjs|Next\.js|@\/app\/|web\/out/.test(contents),
+      )
+      .map(([filename]) => filename);
+    expect(mentions).toEqual([]);
+
+    expect(files.get("apps/api/src/app.module.ts")).toContain("'../../web/dist'");
+  });
 });

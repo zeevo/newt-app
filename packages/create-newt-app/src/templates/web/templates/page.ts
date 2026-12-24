@@ -2,11 +2,13 @@ import type { Selection } from "../../types";
 export default {
   when: (s: Selection) => !s.todoExample && !s.shadcn && !s.stylex,
   filename: "apps/web/app/page.tsx",
-  template: `'use client';
+  template: `<% if (frontend === 'next') { -%>
+'use client';
 
+<% } -%>
 import { useQuery } from '@tanstack/react-query';
 import { authClient } from '@/lib/auth-client';
-import { AuthForm } from '@/app/auth-form';
+import { AuthForm } from '@/<% if (frontend === 'next') { %>app/<% } %>auth-form';
 import { Button } from '@<%= projectName %>/ui/button';
 import { Link } from '@<%= projectName %>/ui/link';
 import { Logo } from '@<%= projectName %>/ui/logo';
@@ -22,7 +24,7 @@ export default function Home() {
   return (
     <main className="max-w-lg mx-auto min-h-full px-4 py-8 space-y-4">
       <div className="pb-4 border-b">
-        <p className="font-mono text-sm text-muted-foreground">apps/web/app/page.tsx</p>
+        <p className="font-mono text-sm text-muted-foreground"><%= frontend === 'vite' ? 'apps/web/src/routes/home.tsx' : 'apps/web/app/page.tsx' %></p>
         <p className="text-sm text-muted-foreground">Delete me to get started!</p>
       </div>
 
@@ -32,7 +34,7 @@ export default function Home() {
           <h1 className="text-4xl font-black tracking-tight"><%= projectName %></h1>
           <p className="text-sm text-muted-foreground tracking-widest uppercase">
 <% if (nest !== 'off') { -%>
-            Next + Nest = Newt 💜
+            <%= frontend === 'vite' ? 'Vite' : 'Next' %> + Nest = Newt 💜
 <% } else { -%>
             Next.js + better-auth = Newt 💜
 <% } -%>
@@ -41,9 +43,9 @@ export default function Home() {
       </div>
 
       <div className="rounded-xl border p-6 space-y-1">
-        <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground">next.js</p>
-        <p className="font-mono text-sm text-muted-foreground">apps/web/app/layout.tsx</p>
-        <p className="text-sm text-muted-foreground">Next.js rendering</p>
+        <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground"><%= frontend === 'vite' ? 'vite' : 'next.js' %></p>
+        <p className="font-mono text-sm text-muted-foreground"><%= frontend === 'vite' ? 'apps/web/src/main.tsx' : 'apps/web/app/layout.tsx' %></p>
+        <p className="text-sm text-muted-foreground"><%= frontend === 'vite' ? 'React Router rendering' : 'Next.js rendering' %></p>
       </div>
 
 <% if (nest === 'on') { -%>
@@ -98,7 +100,11 @@ export default function Home() {
             <Link href="https://github.com/zeevo/newt-app">GitHub</Link>
           </li>
           <li>
+<% if (frontend === 'vite') { -%>
+            <Link href="https://vite.dev">Vite</Link>
+<% } else { -%>
             <Link href="https://nextjs.org">Next.js</Link>
+<% } -%>
           </li>
 <% if (nest !== 'off') { -%>
           <li>

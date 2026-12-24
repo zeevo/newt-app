@@ -7,6 +7,7 @@ import type { Module, TemplateData } from "./types";
 const templateData: TemplateData = {
   projectName: "my-app",
   nest: "on",
+  frontend: "next",
   testing: "jest",
   database: "sqlite",
   deployment: "none",

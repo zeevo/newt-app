@@ -1,7 +1,9 @@
 export default {
   filename: "apps/web/app/auth-form.tsx",
-  template: `'use client';
+  template: `<% if (frontend === 'next') { -%>
+'use client';
 
+<% } -%>
 import { useForm } from '@tanstack/react-form';
 import { useState } from 'react';
 import { authClient } from '@/lib/auth-client';
