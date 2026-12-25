@@ -371,6 +371,29 @@ describe("the next auth handler ships only when nothing else serves /api/auth", 
   );
 });
 
+// Next.js can bundle a Nest class more than once, so route handlers resolve
+// services by name and the api package has to list every name they use.
+describe("di-only route handlers inject only services the api exposes", () => {
+  it.each(
+    combos
+      .filter(({ nest }) => nest === "di-only")
+      .map((selection) => [label(selection), selection] as const),
+  )("%s", (_name, selection) => {
+    const { files } = renderCombo(selection);
+    const services =
+      files.get("apps/api/src/index.ts")?.match(/export const services = \{([^}]*)\}/)?.[1] ?? "";
+    const exposed = [...services.matchAll(/(\w+):/g)].map((match) => match[1]);
+    const injected = [...files]
+      .filter(([name]) => name.startsWith("apps/web/app/"))
+      .flatMap(([, source]) => [...source.matchAll(/inject\(([^)]*)\)/g)].map((m) => m[1]));
+
+    expect(injected).toContain("'app'");
+    for (const name of injected) {
+      expect(exposed.map((key) => `'${key}'`)).toContain(name);
+    }
+  });
+});
+
 // The /api/hello card and the NestJS link follow the mode, and the tagline
 // only promises Nest when the scaffold ships it.
 describe("the landing page matches the selected nest mode", () => {

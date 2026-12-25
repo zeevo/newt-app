@@ -25,7 +25,7 @@ After making changes, run \`pnpm lint\` and fix all errors.<% } %>
 <% if (nest === 'on') { -%>
 - In development, \`apps/web\` rewrites \`/api/*\` to \`http://localhost:3001/api/*\` (see \`apps/web/next.config.js\`). The backend is a separate process; start both from the repo root with \`pnpm dev\`.
 <% } else if (nest === 'di-only') { -%>
-- There is no separate backend process. API routes are Next.js route handlers that resolve NestJS providers in-process.
+- There is no separate backend process. API routes are Next.js route handlers that resolve NestJS providers in-process. List a service in \`services\` in \`apps/api/src/index.ts\` to resolve it with \`inject()\`.
 <% } else { -%>
 - There is no backend. API routes are served in-process by Next.js route handlers.
 <% } -%>

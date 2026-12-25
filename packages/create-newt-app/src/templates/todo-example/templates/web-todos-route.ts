@@ -4,7 +4,6 @@ export default {
 import { headers } from 'next/headers';
 import { inject } from '@/lib/nest';
 import { auth } from '@<%= projectName %>/auth';
-import { TodosService } from '@<%= projectName %>/api';
 import { z } from 'zod';
 
 const createTodoSchema = z.object({ title: z.string().trim().min(1) });
@@ -12,7 +11,7 @@ const createTodoSchema = z.object({ title: z.string().trim().min(1) });
 export async function GET() {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return new NextResponse('Unauthorized', { status: 401 });
-  const todos = await inject(TodosService);
+  const todos = await inject('todos');
   return NextResponse.json(await todos.findAll(session.user.id));
 }
 
@@ -30,7 +29,7 @@ export async function POST(req: Request) {
       { status: 400 },
     );
   }
-  const todos = await inject(TodosService);
+  const todos = await inject('todos');
   return NextResponse.json(await todos.create(session.user.id, parsed.data.title), {
     status: 201,
   });
