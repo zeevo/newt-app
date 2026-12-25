@@ -7,6 +7,7 @@ import webPackageJson from "./templates/web-package-json";
 import webNextConfig from "./templates/web-next-config";
 import webTsconfig from "./templates/web-tsconfig";
 import webHelloRoute from "./templates/web-hello-route";
+import webInstrumentation from "./templates/web-instrumentation";
 const nestDiOnly: Module = {
   templates: [
     apiPackageJson,
@@ -14,6 +15,7 @@ const nestDiOnly: Module = {
     apiIndex,
     webNestContext,
     webHelloRoute,
+    webInstrumentation,
     webPackageJson,
     webNextConfig,
     webTsconfig,
