@@ -10,6 +10,7 @@ type Nest = { context: INestApplicationContext; services: Services };
 
 // Next.js can bundle this file separately for pages and route handlers, so a
 // module variable would boot one Nest app per bundle. globalThis is shared.
+// SAFETY: only this file touches __nest, and it is optional until the first boot.
 const store = globalThis as typeof globalThis & { __nest?: Promise<Nest> };
 
 // A hot reload re-runs this file: drop the app built from the old code.
@@ -45,6 +46,6 @@ export async function inject<K extends keyof Services>(
   // Nest looks providers up by class, and each bundle has its own copy of the
   // classes, so use the copies the app was booted with.
   const nest = await getNest();
-  return nest.context.get(nest.services[name]) as InstanceType<Services[K]>;
+  return nest.context.get<InstanceType<Services[K]>>(nest.services[name]);
 }`,
 };
