@@ -1,95 +1,26 @@
 import type { Module } from "../types";
 import { versions } from "../versions";
-import pluginPackageJson from "./templates/plugin-package-json";
+import oxlintConfig from "./templates/oxlint-config";
 
-const plugin = "tools/oxlint/anti-slop";
+const root = "";
 
-// Upstream publishes nothing to npm, and oxlint needs the directory marked ESM.
 const antiSlop: Module = {
-  templates: [pluginPackageJson],
-  staticFiles: [
-    { src: "anti-slop/static/LICENSE", filename: `${plugin}/LICENSE` },
-    { src: "anti-slop/static/index.ts", filename: `${plugin}/index.ts` },
-    {
-      src: "anti-slop/static/rules/no-chained-type-assertions.ts",
-      filename: `${plugin}/rules/no-chained-type-assertions.ts`,
-    },
-    {
-      src: "anti-slop/static/rules/no-conditional-empty-object-spread.ts",
-      filename: `${plugin}/rules/no-conditional-empty-object-spread.ts`,
-    },
-    {
-      src: "anti-slop/static/rules/no-known-value-widening.ts",
-      filename: `${plugin}/rules/no-known-value-widening.ts`,
-    },
-    {
-      src: "anti-slop/static/rules/no-module-mocking.ts",
-      filename: `${plugin}/rules/no-module-mocking.ts`,
-    },
-    {
-      src: "anti-slop/static/rules/no-object-parameters.ts",
-      filename: `${plugin}/rules/no-object-parameters.ts`,
-    },
-    {
-      src: "anti-slop/static/rules/no-reflect-apply.ts",
-      filename: `${plugin}/rules/no-reflect-apply.ts`,
-    },
-    {
-      src: "anti-slop/static/rules/no-reflect-get.ts",
-      filename: `${plugin}/rules/no-reflect-get.ts`,
-    },
-    {
-      src: "anti-slop/static/rules/no-runtime-typeof.ts",
-      filename: `${plugin}/rules/no-runtime-typeof.ts`,
-    },
-    {
-      src: "anti-slop/static/rules/no-shape-in-symbol-names.ts",
-      filename: `${plugin}/rules/no-shape-in-symbol-names.ts`,
-    },
-    {
-      src: "anti-slop/static/rules/no-unknown-parameters.ts",
-      filename: `${plugin}/rules/no-unknown-parameters.ts`,
-    },
-    {
-      src: "anti-slop/static/rules/no-unknown-returns.ts",
-      filename: `${plugin}/rules/no-unknown-returns.ts`,
-    },
-    {
-      src: "anti-slop/static/rules/no-unknown-type-aliases.ts",
-      filename: `${plugin}/rules/no-unknown-type-aliases.ts`,
-    },
-    {
-      src: "anti-slop/static/rules/no-unsafe-dictionary-type.ts",
-      filename: `${plugin}/rules/no-unsafe-dictionary-type.ts`,
-    },
-    {
-      src: "anti-slop/static/rules/no-widen-then-assert.ts",
-      filename: `${plugin}/rules/no-widen-then-assert.ts`,
-    },
-    {
-      src: "anti-slop/static/rules/require-safety-comment-for-type-assertion.ts",
-      filename: `${plugin}/rules/require-safety-comment-for-type-assertion.ts`,
-    },
-    {
-      src: "anti-slop/static/shared/dictionary-types.ts",
-      filename: `${plugin}/shared/dictionary-types.ts`,
-    },
-    {
-      src: "anti-slop/static/shared/lexical-type-parameters.ts",
-      filename: `${plugin}/shared/lexical-type-parameters.ts`,
-    },
-    {
-      src: "anti-slop/static/shared/reflect-method.ts",
-      filename: `${plugin}/shared/reflect-method.ts`,
-    },
-  ],
+  templates: [oxlintConfig],
   packages: [
     {
-      package: "@oxlint/plugins",
-      module: "",
-      version: versions["@oxlint/plugins"],
+      package: "@cloudflare/oxlint-config",
+      module: root,
+      version: versions["@cloudflare/oxlint-config"],
       dev: true,
     },
+    {
+      package: "@zeevo/anti-slop",
+      module: root,
+      version: versions["@zeevo/anti-slop"],
+      dev: true,
+    },
+    // oxlint shells out to tsrs for the preset's type-aware rules
+    { package: "tsrs", module: root, version: versions.tsrs, dev: true },
   ],
 };
 

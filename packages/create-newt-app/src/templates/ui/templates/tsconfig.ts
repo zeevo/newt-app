@@ -3,7 +3,9 @@ export default {
   template: `{
   "extends": "@<%= projectName %>/typescript-config/react-library.json",
   "compilerOptions": {
+    "rootDir": "src",
     "outDir": "dist",
+    "types": ["node"],
     "strictNullChecks": true
   },
   "include": ["src"],

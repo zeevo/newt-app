@@ -2,7 +2,7 @@ export default {
   filename: "packages/ui/src/button.tsx",
   template: `"use client";
 
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
 import { cn } from "./utils";
 
 interface ButtonProps {

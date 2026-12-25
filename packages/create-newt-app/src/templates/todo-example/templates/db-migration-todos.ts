@@ -1,6 +1,7 @@
 export default {
   filename: "packages/db/src/migrations/0001_create_todos.ts",
-  template: `import { Kysely, sql } from "kysely";
+  template: `import { sql } from "kysely";
+import type { Kysely } from "kysely";
 
 export async function up(db: Kysely<any>): Promise<void> {
   await db.schema

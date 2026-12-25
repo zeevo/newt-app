@@ -43,5 +43,5 @@ async function main() {
   await db.destroy();
 }
 
-main();`,
+await main();`,
 };

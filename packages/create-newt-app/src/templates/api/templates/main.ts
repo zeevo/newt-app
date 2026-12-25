@@ -1,7 +1,7 @@
 export default {
   filename: "apps/api/src/main.ts",
   template: `import dotenv from 'dotenv';
-import { resolve } from 'path';
+import { resolve } from 'node:path';
 
 // Load root .env first, then local .env (local takes precedence)
 dotenv.config({ path: resolve(process.cwd(), '../../.env') });

@@ -5,7 +5,7 @@ export default {
 export default {
   moduleFileExtensions: ['js', 'json', 'ts'],
   rootDir: 'src',
-  testRegex: '.*\\\\.spec\\\\.ts$',
+  testRegex: String.raw\`.*\\.spec\\.ts$\`,
   transform: {
     // Under nodenext ts-jest follows each package's "type", so it would emit
     // packages/db as ESM, which jest's CommonJS runtime can't require

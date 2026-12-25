@@ -19,10 +19,14 @@ export function AuthForm() {
       setError('');
       if (tab === 'signin') {
         const { error } = await authClient.signIn.email(value);
-        if (error) setError(error.message ?? 'Sign in failed');
+        if (error) {
+          setError(error.message ?? 'Sign in failed');
+        }
       } else {
         const { error } = await authClient.signUp.email(value);
-        if (error) setError(error.message ?? 'Sign up failed');
+        if (error) {
+          setError(error.message ?? 'Sign up failed');
+        }
       }
     },
   });
@@ -51,7 +55,7 @@ export function AuthForm() {
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          form.handleSubmit();
+          void form.handleSubmit();
         }}
         className="space-y-4"
       >

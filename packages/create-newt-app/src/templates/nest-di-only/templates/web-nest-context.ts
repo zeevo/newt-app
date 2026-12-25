@@ -32,9 +32,9 @@ async function boot(): Promise<Nest> {
 }
 
 function getNest(): Promise<Nest> {
-  store.__nest ??= boot().catch((err) => {
+  store.__nest ??= boot().catch((cause: unknown) => {
     store.__nest = undefined;
-    throw err;
+    throw cause;
   });
   return store.__nest;
 }

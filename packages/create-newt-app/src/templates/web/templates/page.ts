@@ -14,7 +14,7 @@ import { Logo } from '@<%= projectName %>/ui/logo';
 export default function Home() {
   const { data: session, isPending } = authClient.useSession();
 
-  const { data: hello } = useQuery({
+  const { data: hello } = useQuery<unknown>({
     queryKey: ['hello', session?.user.id],
     queryFn: () => fetch('/api/hello').then((r) => r.json()),
   });

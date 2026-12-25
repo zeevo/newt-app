@@ -12,15 +12,20 @@ import type { Todo } from '@<%= projectName %>/db';
 
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, init);
-  if (!res.ok) throw new Error('Request failed with status ' + res.status);
+  if (!res.ok) {
+    throw new Error('Request failed with status ' + res.status);
+  }
   const text = await res.text();
   // SAFETY: T is the response shape the api wrapper promises for each
   // endpoint, and every success path returns a JSON body.
+<% if (antiSlop) { -%>
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+<% } -%>
   return (text ? JSON.parse(text) : undefined) as T;
 }
 
 const api = {
-  getTodos: () => request<Todo[]>('/api/todos'),
+  getTodos: () => request<Array<Todo>>('/api/todos'),
   createTodo: (title: string) =>
     request<Todo>('/api/todos', {
       method: 'POST',
@@ -62,7 +67,9 @@ export function TodoList({
   const form = useForm({
     defaultValues: { title: '' },
     onSubmit: async ({ value }) => {
-      if (!value.title.trim()) return;
+      if (!value.title.trim()) {
+        return;
+      }
       createMutation.mutate(value.title.trim());
       form.reset();
     },
@@ -75,8 +82,9 @@ export function TodoList({
         <div {...stylex.props(styles.session)}>
           <span>{session.user.email}</span>
           <button
+            type="button"
             {...stylex.props(styles.signOut)}
-            onClick={() => authClient.signOut()}
+            onClick={() => void authClient.signOut()}
           >
             Sign out
           </button>
@@ -86,7 +94,7 @@ export function TodoList({
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          form.handleSubmit();
+          void form.handleSubmit();
         }}
         {...stylex.props(styles.form)}
       >
@@ -131,6 +139,7 @@ export function TodoList({
                 {todo.title}
               </span>
               <button
+                type="button"
                 onClick={() => deleteMutation.mutate(todo.id)}
                 {...stylex.props(styles.remove)}
               >

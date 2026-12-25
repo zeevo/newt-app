@@ -8,9 +8,13 @@ import type { DB } from "./schema.js";
 
 function projectRoot(from: string) {
   for (let dir = from; ; ) {
-    if (fs.existsSync(path.join(dir, "pnpm-workspace.yaml"))) return dir;
+    if (fs.existsSync(path.join(dir, "pnpm-workspace.yaml"))) {
+      return dir;
+    }
     const parent = path.dirname(dir);
-    if (parent === dir) return from;
+    if (parent === dir) {
+      return from;
+    }
     dir = parent;
   }
 }

@@ -1,7 +1,8 @@
 export default {
   filename: "packages/ui/src/link.tsx",
-  template: `import NextLink, { type LinkProps } from "next/link";
-import { type PropsWithChildren } from "react";
+  template: `import NextLink from "next/link";
+import type { LinkProps } from "next/link";
+import type { PropsWithChildren } from "react";
 import * as stylex from "@stylexjs/stylex";
 import type { StyleXStyles } from "@stylexjs/stylex";
 import { colors } from "./tokens.stylex";

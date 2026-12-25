@@ -183,8 +183,8 @@ export function validateExtrasCombo(extras: readonly string[], linter: string): 
       valid: false,
       error:
         "--extras anti-slop needs --linter oxc.\n" +
-        "anti-slop is a set of oxlint rules, and the eslint option installs neither oxlint\n" +
-        "nor a config to register them in. Add --linter oxc, or drop the extra.",
+        "anti-slop is an oxlint config, and the eslint option installs neither oxlint\n" +
+        "nor its type-aware backend. Add --linter oxc, or drop the extra.",
     };
   }
 

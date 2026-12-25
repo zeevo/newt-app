@@ -19,10 +19,14 @@ export function AuthForm() {
       setError('');
       if (tab === 'signin') {
         const { error } = await authClient.signIn.email(value);
-        if (error) setError(error.message ?? 'Sign in failed');
+        if (error) {
+          setError(error.message ?? 'Sign in failed');
+        }
       } else {
         const { error } = await authClient.signUp.email(value);
-        if (error) setError(error.message ?? 'Sign up failed');
+        if (error) {
+          setError(error.message ?? 'Sign up failed');
+        }
       }
     },
   });
@@ -31,6 +35,7 @@ export function AuthForm() {
     <>
       <div {...stylex.props(styles.tabs)}>
         <button
+          type="button"
           onClick={() => setTab('signup')}
           {...stylex.props(styles.tab, tab === 'signup' && styles.tabActive)}
         >
@@ -38,6 +43,7 @@ export function AuthForm() {
         </button>
         <span {...stylex.props(styles.divider)}>|</span>
         <button
+          type="button"
           onClick={() => setTab('signin')}
           {...stylex.props(styles.tab, tab === 'signin' && styles.tabActive)}
         >
@@ -48,7 +54,7 @@ export function AuthForm() {
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          form.handleSubmit();
+          void form.handleSubmit();
         }}
         {...stylex.props(styles.form)}
       >

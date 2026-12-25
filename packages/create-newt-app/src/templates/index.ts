@@ -119,6 +119,11 @@ export function selectModules(selection: ModuleSelection): Module[] {
           }
         : selectedTesting;
 
+  // oxlint exits with an error when it finds two config files.
+  const oxcModule = extras.includes("anti-slop")
+    ? { ...oxc, templates: oxc.templates.filter((t) => t.filename !== ".oxlintrc.json") }
+    : oxc;
+
   const nestModule =
     nest === "di-only" ? nestDiOnlyModule : nest === "off" ? nestOff : apiControllers;
 
@@ -129,7 +134,7 @@ export function selectModules(selection: ModuleSelection): Module[] {
     database === "postgres" ? dbPostgres : dbSqlite,
     auth,
     shadcn ? shadcnUi : stylex ? stylexUi : ui,
-    linter === "oxc" ? oxc : eslintConfig,
+    linter === "oxc" ? oxcModule : eslintConfig,
     ...(extras.includes("anti-slop") ? [antiSlop] : []),
     typescriptConfig,
     ...(testingModule ? [testingModule] : []),
