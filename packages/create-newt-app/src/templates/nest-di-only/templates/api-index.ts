@@ -2,6 +2,12 @@ import type { Selection } from "../../types";
 export default {
   when: (s: Selection) => !s.todoExample,
   filename: "apps/api/src/index.ts",
-  template: `export { AppModule } from './app.module';
-export { AppService } from './app.service';`,
+  template: `import { AppService } from './app.service';
+
+export { AppModule } from './app.module';
+
+// The services Next.js can resolve with inject().
+export const services = {
+  app: AppService,
+};`,
 };
