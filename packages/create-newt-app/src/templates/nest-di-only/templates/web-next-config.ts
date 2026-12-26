@@ -3,7 +3,7 @@ export default {
   when: (s: Selection) => s.deployment !== "standalone",
   filename: "apps/web/next.config.js",
   template: `import dotenv from 'dotenv';
-import { resolve } from 'path';
+import { resolve } from 'node:path';
 
 dotenv.config({ path: resolve(process.cwd(), '../../.env') });
 dotenv.config({ path: resolve(process.cwd(), '.env') });

@@ -2,7 +2,7 @@ import type { Selection } from "../../types";
 export default {
   when: (s: Selection) => s.nest === "on" && s.todoExample,
   filename: "apps/api/src/app.module.ts",
-  template: `<% if (deployment === 'spa') { %>import { join } from 'path';
+  template: `<% if (deployment === 'spa') { %>import { join } from 'node:path';
 <% } %>import { Module } from '@nestjs/common';
 <% if (deployment === 'spa') { %>import { ServeStaticModule } from '@nestjs/serve-static';
 <% } %>import { AuthModule } from '@thallesp/nestjs-better-auth';

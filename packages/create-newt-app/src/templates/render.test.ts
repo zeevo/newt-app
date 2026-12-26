@@ -75,6 +75,7 @@ function renderCombo(selection: ModuleSelection) {
     linter: selection.linter,
     antiSlop: selection.extras.includes("anti-slop"),
     shadcn: selection.shadcn,
+    stylex: selection.stylex,
     todoExample: selection.todoExample,
     authSecret: "test-secret",
     versions,
@@ -205,14 +206,16 @@ describe("anti-slop ships only with the extra", () => {
     (_name, selection) => {
       const { files } = renderCombo(selection);
       const selected = selection.extras.includes("anti-slop");
-      const oxlintrc = files.get(".oxlintrc.json") ?? "";
+      const packages = selectModules(selection)
+        .flatMap((mod) => mod.packages ?? [])
+        .map((pkg) => pkg.package);
 
-      expect(files.has("tools/oxlint/anti-slop/package.json")).toBe(selected);
-      expect(oxlintrc.includes('"name": "anti-slop"')).toBe(selected);
-      expect(oxlintrc.includes('"anti-slop/no-runtime-typeof": "error"')).toBe(selected);
-      expect(oxlintrc.includes('"anti-slop/no-runtime-typeof": "off"')).toBe(
-        selected && selection.shadcn,
-      );
+      expect(files.has("oxlint.config.mts")).toBe(selected);
+      // oxlint exits with an error when it finds two config files
+      expect(files.has(".oxlintrc.json")).toBe(selection.linter === "oxc" && !selected);
+      expect(packages.includes("@cloudflare/oxlint-config")).toBe(selected);
+      expect(packages.includes("@zeevo/anti-slop")).toBe(selected);
+      expect(packages.includes("tsrs")).toBe(selected);
     },
   );
 });
@@ -233,7 +236,10 @@ describe("@shadcn/lint ships with the shadcn option", () => {
         !selection.shadcn
           ? []
           : selection.linter === "oxc"
-            ? [".oxlintrc.json", "package.json"]
+            ? [
+                selection.extras.includes("anti-slop") ? "oxlint.config.mts" : ".oxlintrc.json",
+                "package.json",
+              ].sort()
             : [
                 "packages/eslint-config/next.js",
                 "packages/eslint-config/package.json",

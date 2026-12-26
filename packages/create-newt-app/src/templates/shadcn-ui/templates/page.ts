@@ -16,7 +16,7 @@ import { Card, CardContent, CardHeader } from '@<%= projectName %>/ui/card';
 export default function Home() {
   const { data: session, isPending } = authClient.useSession();
 
-  const { data: hello } = useQuery({
+  const { data: hello } = useQuery<unknown>({
     queryKey: ['hello', session?.user.id],
     queryFn: () => fetch('/api/hello').then((r) => r.json()),
   });
@@ -113,7 +113,7 @@ export default function Home() {
           ) : session ? (
             <div className="space-y-3">
               <p className="text-sm">Signed in as {session.user.name}</p>
-              <Button variant="outline" onClick={() => authClient.signOut()}>
+              <Button variant="outline" onClick={() => void authClient.signOut()}>
                 Sign out
               </Button>
             </div>

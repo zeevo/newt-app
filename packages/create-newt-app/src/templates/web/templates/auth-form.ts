@@ -19,10 +19,14 @@ export function AuthForm() {
       setError('');
       if (tab === 'signin') {
         const { error } = await authClient.signIn.email(value);
-        if (error) setError(error.message ?? 'Sign in failed');
+        if (error) {
+          setError(error.message ?? 'Sign in failed');
+        }
       } else {
         const { error } = await authClient.signUp.email(value);
-        if (error) setError(error.message ?? 'Sign up failed');
+        if (error) {
+          setError(error.message ?? 'Sign up failed');
+        }
       }
     },
   });
@@ -31,6 +35,7 @@ export function AuthForm() {
     <>
       <div className="flex gap-2 mb-6 text-sm">
         <button
+          type="button"
           onClick={() => setTab('signup')}
           className={
             tab === 'signup'
@@ -42,6 +47,7 @@ export function AuthForm() {
         </button>
         <span className="text-gray-600">|</span>
         <button
+          type="button"
           onClick={() => setTab('signin')}
           className={
             tab === 'signin'
@@ -56,7 +62,7 @@ export function AuthForm() {
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          form.handleSubmit();
+          void form.handleSubmit();
         }}
         className="space-y-4"
       >

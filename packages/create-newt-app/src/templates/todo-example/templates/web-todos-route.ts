@@ -10,14 +10,18 @@ const createTodoSchema = z.object({ title: z.string().trim().min(1) });
 
 export async function GET() {
   const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) return new NextResponse('Unauthorized', { status: 401 });
+  if (!session) {
+    return new NextResponse('Unauthorized', { status: 401 });
+  }
   const todos = await inject('todos');
   return NextResponse.json(await todos.findAll(session.user.id));
 }
 
 export async function POST(req: Request) {
   const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) return new NextResponse('Unauthorized', { status: 401 });
+  if (!session) {
+    return new NextResponse('Unauthorized', { status: 401 });
+  }
   const parsed = createTodoSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
     return NextResponse.json(

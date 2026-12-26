@@ -2,13 +2,14 @@ export default {
   filename: "apps/api/src/todos/todos.service.ts",
   template: `import { Injectable, NotFoundException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { db, type Todo } from '@<%= projectName %>/db';
+import { db } from '@<%= projectName %>/db';
+import type { Todo } from '@<%= projectName %>/db';
 
 const columns = ['id', 'title', 'done', 'createdAt'] as const;
 
 @Injectable()
 export class TodosService {
-  async findAll(userId: string): Promise<Todo[]> {
+  async findAll(userId: string): Promise<Array<Todo>> {
     const rows = await db
       .selectFrom('todo')
       .select(columns)
@@ -36,7 +37,9 @@ export class TodosService {
       .where('id', '=', id)
       .where('userId', '=', userId)
       .executeTakeFirst();
-    if (!current) throw new NotFoundException('Todo ' + id + ' not found');
+    if (!current) {
+      throw new NotFoundException('Todo ' + id + ' not found');
+    }
     await db
       .updateTable('todo')
       .set({ done: current.done ? 0 : 1 })

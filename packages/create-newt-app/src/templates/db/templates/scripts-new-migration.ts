@@ -12,13 +12,13 @@ async function main() {
 
   const timestamp = new Date()
     .toISOString()
-    .replace(/[-:T]/g, "")
+    .replaceAll(/[-:T]/g, "")
     .slice(0, 14);
-  const slug = name.replace(/[^a-zA-Z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+  const slug = name.replaceAll(/[^a-zA-Z0-9]+/g, "_").replaceAll(/^_+|_+$/g, "");
   const filename = timestamp + "_" + slug + ".ts";
   const dir = path.join(process.cwd(), "src/migrations");
   const stub = [
-    'import { Kysely, sql } from "kysely";',
+    'import type { Kysely } from "kysely";',
     "",
     "export async function up(db: Kysely<any>): Promise<void> {",
     "  // await db.schema.createTable(...).execute();",
@@ -35,5 +35,5 @@ async function main() {
   console.log("created src/migrations/" + filename);
 }
 
-main();`,
+await main();`,
 };

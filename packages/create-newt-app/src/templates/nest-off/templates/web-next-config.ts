@@ -3,7 +3,7 @@ export default {
   when: (s: Selection) => s.deployment === "none",
   filename: "apps/web/next.config.js",
   template: `import dotenv from 'dotenv';
-import { resolve } from 'path';
+import { resolve } from 'node:path';
 
 // Load root .env first, then local .env (local takes precedence)
 dotenv.config({ path: resolve(process.cwd(), '../../.env') });

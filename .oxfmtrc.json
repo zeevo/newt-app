@@ -16,7 +16,6 @@
     "packages/ui/src/components/",
     "packages/ui/src/hooks/",
     "packages/ui/src/lib/",
-    "packages/create-newt-app/src/templates/anti-slop/static/",
     "tools/oxlint/anti-slop/"
   ]
 }

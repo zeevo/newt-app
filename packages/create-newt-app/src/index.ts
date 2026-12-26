@@ -146,7 +146,7 @@ export async function doInit(options: Options) {
                 {
                   value: "anti-slop",
                   label: "anti-slop",
-                  hint: "oxlint rules that reject low-evidence TypeScript",
+                  hint: "Cloudflare's type-aware oxlint config plus extra rules",
                 },
               ],
               required: false,

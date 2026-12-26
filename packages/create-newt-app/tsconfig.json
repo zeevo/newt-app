@@ -1,7 +1,6 @@
 {
   "include": ["src/**/*.ts"],
-  // the vendored plugin typechecks against oxlint types this package does not install
-  "exclude": ["node_modules", "dist", "src/templates/anti-slop/static"],
+  "exclude": ["node_modules", "dist"],
   "compilerOptions": {
     "target": "ES2022",
     "types": ["node"],

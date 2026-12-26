@@ -29,6 +29,7 @@ const templateData: TemplateData = {
   linter: "eslint",
   antiSlop: false,
   shadcn: false,
+  stylex: false,
   todoExample: false,
   authSecret: "secret",
   versions,
