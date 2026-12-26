@@ -1,5 +1,31 @@
 # create-newt-app
 
+## 0.40.0
+
+### Minor Changes
+
+- e4413b8: `--extras anti-slop` now installs `@cloudflare/oxlint-config` plus `@zeevo/anti-slop`, which holds the anti-slop rules Cloudflare does not cover, instead of vendoring the whole plugin. The scaffold gets an `oxlint.config.mts` with type-aware rules, and the generated code passes them.
+
+### Patch Changes
+
+- 5546bf8: Boot Nest when the Next.js server starts in di-only mode, instead of on the first request that uses it. A wiring mistake is now logged at startup.
+- 9ea17c6: replace the committed scaffold snapshots with a PR comment that diffs scaffolded output against main
+- 4fa3d91: Stop scaffolding the Next.js `/api/auth` handler when NestJS is on. In those modes Nest serves Better Auth (`AuthModule.forRoot`) and the web app proxies `/api` to it, so the handler was shadowed dead code: requests to `/api/auth/*` never reached it and edits to it did nothing. The handler still ships in `--nest off` and `--nest di-only`, where nothing else serves `/api/auth`.
+- 40e2785: Only mention the todo controller in the scaffolded AGENTS.md when `--include-example` is set. Without it, agents were pointed at a controller that is not in the scaffold.
+- a5c0d31: Boot one Nest app per process in di-only mode, and report boot errors.
+
+  - pages and route handlers could each boot their own Nest app, because Next.js bundles `lib/nest.ts` separately for them; the app now lives on `globalThis`
+  - `inject()` takes a name from the api package's `services` map (`inject('todos')`) instead of a class, since each bundle has its own copy of the classes
+  - a Nest boot error used to exit the Next.js server without logging anything; it now fails the request and logs the cause
+
+- 39fe817: SPA mode: the static export now uses `trailingSlash: true`, so sub-routes are exported as `out/<route>/index.html`. Previously Nest's `ServeStaticModule` redirected `/about` to `/about/` and the fallback served the home page. `out/**` is also added to the build task's turbo outputs, so a cache hit restores `apps/web/out`.
+- 12026ac: Run the auth migrations before the app migrations. Turbo ran the `db` package's Kysely migrations first (it has no workspace dependencies), so on a fresh clone a day-two migration that references `user` (a `references("user.id")` foreign key, or an `ALTER TABLE user`) ran before `auth migrate` had created the auth tables, and failed. The `db` migrate script now runs the auth package's migrate first, so the auth tables exist before the app migrations.
+- 9ab8887: Wire `test:e2e` into the scaffold: migrate first, load the root `.env`, and lint `test/`.
+
+  - the e2e suite failed on a fresh scaffold with `BetterAuthError SCHEMA_MISMATCH` because nothing migrated the database first; a root `test:e2e` turbo task now runs the workspace migrations (`dependsOn: ["^migrate"]`) before the api's e2e, and the README points at `pnpm test:e2e`
+  - the e2e spec is the only entry point that bypasses `src/main.ts`, so it never loaded the root `.env` and better-auth warned `Base URL is not set` on every run; a `test/e2e-env.ts` loaded as the spec's first import applies the same dotenv load (dropped in di-only mode with the rest of the e2e files)
+  - the api's eslint scripts only globbed `src/**/*.ts`, so the e2e spec was never linted; they now cover `test/**/*.ts` too
+
 ## 0.39.0
 
 ### Minor Changes
